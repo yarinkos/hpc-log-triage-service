@@ -9,6 +9,10 @@ from app.schemas import MethodName
 class Settings(BaseSettings):
     """Read from environment variables with the same names, in upper case."""
 
+    listen_host: str = "127.0.0.1"
+    port: int = Field(default=8080, ge=1, le=65535)
+    shutdown_timeout_s: int = Field(default=30, ge=0)
+
     nvidia_api_key: SecretStr = SecretStr("")
     nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
     chat_model: str = "nvidia/nemotron-3.5-lightning-30b-a3b"

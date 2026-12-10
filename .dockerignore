@@ -1,0 +1,6 @@
+# Ignore everything except what the image needs, so that secrets cannot slip in.
+*
+!app
+!runbooks/v1
+!requirements.lock
+**/__pycache__

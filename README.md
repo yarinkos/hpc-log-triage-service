@@ -19,7 +19,7 @@ An HTTP service that reads one event from a high-performance computing (HPC) clu
 | 3 | If the model is unavailable or returns a bad answer, the decision is `human_review` | Met | `tests/test_triage.py`, `tests/test_models.py` |
 | 4 | Labeled cases are scored before and after a runbook update, with a release gate | Met | [eval/results/v1-vs-v2.md](eval/results/v1-vs-v2.md), `tests/test_release_gate.py` |
 | 5 | Each decision can be traced, and metrics show service health | Met | `tests/test_logs.py`, `tests/test_http.py` |
-| 6 | The Docker image runs as non-root and takes its configuration at run time | Open | |
+| 6 | The Docker image runs as non-root and takes its configuration at run time | Met | [Run in Docker](#run-in-docker), `tests/test_config.py` |
 | 7 | Kubernetes manifests validate, with probes, limits, graceful shutdown and a NetworkPolicy | Open | |
 | 8 | CI runs lint, type checks, tests, image build, manifest validation and security scans | Open | |
 | 9 | No secrets in the repository or the image | Open | |
@@ -67,7 +67,7 @@ Requires Python 3.12 and an API key from [build.nvidia.com](https://build.nvidia
 python3.12 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 export NVIDIA_API_KEY=...
-.venv/bin/uvicorn app.main:production_app --factory --port 8080
+.venv/bin/python -m app
 ```
 
 Send an event:
@@ -147,6 +147,39 @@ Two notes:
 
 - We wrote this update ourselves, and the RB-003 mistake is deliberate. It tests whether the gate catches a change that reads well but is unsafe.
 - The model's answers vary slightly between runs. Two of the five reasons the gate gives, `node-configured-out-2` and `fan-reading-missing-2`, involve runbooks that did not change, so they are probably noise.
+
+## Run in Docker
+
+```bash
+docker build -t hpc-log-triage .
+docker run --rm -p 8080:8080 -e NVIDIA_API_KEY \
+  --read-only --cap-drop ALL --security-opt no-new-privileges hpc-log-triage
+```
+
+`-e NVIDIA_API_KEY` passes the key from your shell, so it is never written into the image. The last line of options is not required. It shows that the service needs no special permissions.
+
+- **Non-root:** the container runs as user 10001 and cannot change its own code.
+- **Repeatable:** the base image is pinned by digest, and every dependency by version and hash in `requirements.lock`.
+- **Graceful shutdown:** on SIGTERM, the service stops taking requests and gives open ones up to 30 seconds to finish.
+- **Only released runbooks:** the image contains v1. It leaves out v2, which the release gate blocked.
+
+Set options with `-e`:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NVIDIA_API_KEY` | none | Key for build.nvidia.com. Without it, every event that is not routine goes to a person. |
+| `PORT` | `8080` | Port to listen on |
+| `TRIAGE_METHOD` | `split` | `model`, `harness` or `split` |
+| `RUNBOOK_DIR` | `runbooks/v1` | Folder with the runbooks |
+| `CHAT_MODEL` | `nvidia/nemotron-3.5-lightning-30b-a3b` | Model that analyzes events |
+| `MODEL_TIMEOUT_S` | `15` | Time limit for one call to the NVIDIA API |
+| `SHUTDOWN_TIMEOUT_S` | `30` | Time that open requests get to finish |
+
+After changing a dependency in `pyproject.toml`, update the lock file:
+
+```bash
+.venv/bin/uv pip compile pyproject.toml --universal --python-version 3.12 --generate-hashes -o requirements.lock
+```
 
 ## Verify
 
