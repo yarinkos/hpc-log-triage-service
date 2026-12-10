@@ -109,6 +109,9 @@ jobs:
     name: Docker image
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write # show the vulnerabilities in the Security tab
     env:
       MAX_MEGABYTES: 300
     steps:
@@ -135,7 +138,29 @@ jobs:
           [ "$(docker exec triage id -u)" = 10001 ]
           docker stop triage
           [ "$(docker inspect triage --format '{{.State.ExitCode}}')" = 0 ]
-      - name: Look for vulnerabilities and secrets
+      # The report lists everything. The last step decides what is serious enough to fail.
+      - name: Scan for vulnerabilities and secrets
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image \
+          mkdir scan
+          trivy() {
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/scan:/scan" "$TRIVY" "$@"
+          }
+          trivy image -q --scanners vuln,secret --format json --output /scan/report.json hpc-log-triage
+          trivy convert -q --format sarif --output /scan/report.sarif /scan/report.json
+          {
+            echo "## Image scan"
+            echo '```'
+            trivy convert -q --format table /scan/report.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Show the report in the Security tab
+        # Pull requests from forks are not allowed to write there.
+        if: ${{ !github.event.pull_request.head.repo.fork }}
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: scan/report.sarif
+          category: trivy-image
+      - name: Fail on serious vulnerabilities or secrets
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image -q \
             --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 hpc-log-triage

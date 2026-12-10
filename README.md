@@ -20,9 +20,9 @@ An HTTP service that reads one event from a high-performance computing (HPC) clu
 | 4 | Labeled cases are scored before and after a runbook update, with a release gate | Met | [eval/results/v1-vs-v2.md](eval/results/v1-vs-v2.md), `tests/test_release_gate.py` |
 | 5 | Each decision can be traced, and metrics show service health | Met | `tests/test_logs.py`, `tests/test_http.py` |
 | 6 | The Docker image runs as non-root and takes its configuration at run time | Met | [Run in Docker](#run-in-docker), `tests/test_config.py` |
-| 7 | Kubernetes manifests validate, with probes, limits, graceful shutdown and a NetworkPolicy | Open | |
-| 8 | CI runs lint, type checks, tests, image build, manifest validation and security scans | Open | |
-| 9 | No secrets in the repository or the image | Open | |
+| 7 | Kubernetes manifests validate, with probes, limits, graceful shutdown and a NetworkPolicy | Met | [deploy/k8s](deploy/k8s), and the "Kubernetes manifests" job in CI |
+| 8 | CI runs lint, type checks, tests, image build, manifest validation and security scans | Met | [CI runs](https://github.com/yarinkos/hpc-log-triage-service/actions/workflows/ci.yml) |
+| 9 | No secrets in the repository or the image | Met | gitleaks and Trivy in CI |
 | 10 | The main design and operations questions are answered | Open | |
 
 ## How it works
@@ -213,7 +213,7 @@ CI does not call the model, so it needs no API key. It checks:
 | Lint, types, unit and HTTP tests | ruff, mypy, pytest |
 | **Secrets** in the code and its whole history | gitleaks |
 | **Secrets** in the image | Trivy |
-| **Image vulnerabilities**, high or critical, that have a fix | Trivy |
+| **Image vulnerabilities**, high or critical, that have a fix | Trivy. The full report is in the run summary and in the Security tab. |
 | **Image size**, at most 300 MB | `docker image inspect` |
 | The image runs as non-root and shuts down cleanly | Docker |
 | Insecure code and vulnerable dependencies | bandit, pip-audit |

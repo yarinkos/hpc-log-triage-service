@@ -12,6 +12,9 @@ permissions:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      security-events: write # CI reports vulnerabilities in the Security tab
 
   publish:
     name: Publish the image and the release
