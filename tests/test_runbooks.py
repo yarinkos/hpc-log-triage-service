@@ -4,8 +4,9 @@ from app.runbooks import load_runbooks
 from tests.conftest import RUNBOOK_DIR
 
 
-def test_all_runbooks_load():
-    runbooks = load_runbooks(RUNBOOK_DIR)
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_all_runbooks_load(version):
+    runbooks = load_runbooks(RUNBOOK_DIR.parent / version)
     assert [runbook.id for runbook in runbooks] == [f"RB-00{n}" for n in range(1, 7)]
     assert all(runbook.action and runbook.components for runbook in runbooks)
 

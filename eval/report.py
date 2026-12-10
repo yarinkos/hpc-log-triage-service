@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 from app.schemas import Decision, MethodName, Source
+from eval.metrics import accuracy, average_f1, decision_metrics
 from eval.scoring import MEANINGS, Outcome, Result
 
 
@@ -25,6 +26,8 @@ def to_markdown(run: Run) -> str:
         "## By correct decision",
         "Rules answer well-known healthy events without the model, so they are shown apart.",
         _decision_table(test),
+        "## Metrics",
+        _metrics_table(test),
         "## Mistakes by type",
         _mistake_table(test),
         "## Search",
@@ -61,6 +64,17 @@ def _decision_table(results: list[Result]) -> str:
             f"| `{decision}` | {_fraction(rule)} | {_fraction(model)} | {_fraction(cases)} |"
         )
     return "\n".join(rows)
+
+
+def _metrics_table(results: list[Result]) -> str:
+    rows = ["| Decision | Precision | Recall | F1 |", "|---|---|---|---|"]
+    for decision in Decision:
+        metrics = decision_metrics(results, decision)
+        rows.append(
+            f"| `{decision}` | {metrics.precision:.0%} | {metrics.recall:.0%} | {metrics.f1:.3f} |"
+        )
+    summary = f"Accuracy: {accuracy(results):.0%}. Average F1: {average_f1(results):.3f}."
+    return "\n".join(rows) + "\n\n" + summary
 
 
 def _mistake_table(results: list[Result]) -> str:
