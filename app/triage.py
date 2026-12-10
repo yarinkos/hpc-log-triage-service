@@ -1,64 +1,81 @@
-import logging
+import time
 from uuid import uuid4
 
 from app.methods import Method
 from app.models import Models
+from app.observability import Recorder
 from app.parser import parse_line
 from app.routine import is_routine
 from app.runbooks import Runbook
 from app.schemas import Decision, LogEvent, Proposal, Source, TriageResponse
 from app.search import Match, RunbookSearch
 
-logger = logging.getLogger("triage")
-
 
 class TriageService:
     """The model proposes, the code enforces. Anything uncertain goes to a person."""
 
     def __init__(
-        self, runbooks: list[Runbook], models: Models, method: Method, runbooks_per_event: int
+        self,
+        runbooks: list[Runbook],
+        models: Models,
+        method: Method,
+        recorder: Recorder,
+        runbooks_per_event: int,
     ) -> None:
+        self._recorder = recorder
         self._method = method
         self._search = RunbookSearch(runbooks, models)
         self._runbooks_per_event = runbooks_per_event
 
     def triage(self, log_line: str) -> TriageResponse:
-        trace_id = uuid4().hex
+        started = time.perf_counter()
+        response, model_answers, error = self._decide(uuid4().hex, log_line)
+        seconds = time.perf_counter() - started
+        self._recorder.record(log_line, response, model_answers, error, seconds)
+        return response
+
+    def _decide(
+        self, trace_id: str, log_line: str
+    ) -> tuple[TriageResponse, dict[str, str | None], Exception | None]:
+        """Return the response, what the model said, and the error if the model failed."""
         event = parse_line(log_line)
 
         if event is None:
-            return TriageResponse(
+            response = TriageResponse(
                 trace_id=trace_id,
                 decision=Decision.HUMAN_REVIEW,
                 explanation="The line is not in the expected HPC log format.",
                 method=self._method.name,
                 source=Source.GUARDRAIL,
             )
+            return response, {}, None
 
         if is_routine(event):
-            return TriageResponse(
+            response = TriageResponse(
                 trace_id=trace_id,
                 decision=Decision.ROUTINE,
                 explanation="The event matches a known healthy pattern.",
                 method=self._method.name,
                 source=Source.RULE,
             )
+            return response, {}, None
 
         try:
             matches = self._search.top(event.as_text(), self._runbooks_per_event)
             proposal = self._method.propose(event, [match.runbook for match in matches])
-        except Exception:
+        except Exception as error:
             # Broad on purpose: whatever went wrong, the engineer still needs an answer.
-            logger.exception("Model call failed, trace_id=%s", trace_id)
-            return TriageResponse(
+            response = TriageResponse(
                 trace_id=trace_id,
                 decision=Decision.HUMAN_REVIEW,
                 explanation="The AI analysis is unavailable, so a person should review this event.",
                 method=self._method.name,
                 source=Source.FALLBACK,
             )
+            return response, {}, error
 
-        return self._enforce(trace_id, event, proposal, matches)
+        response = self._enforce(trace_id, event, proposal, matches)
+        return response, proposal.model_answers, None
 
     def _enforce(
         self, trace_id: str, event: LogEvent, proposal: Proposal, matches: list[Match]

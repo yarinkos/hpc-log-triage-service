@@ -69,7 +69,9 @@ class ModelMethod:
 
     def propose(self, event: LogEvent, runbooks: list[Runbook]) -> Proposal:
         answer = self._models.ask(_MODEL_PROMPT, _user_prompt(event, runbooks), _MODEL_SCHEMA)
-        return Proposal.model_validate_json(answer)
+        proposal = Proposal.model_validate_json(answer)
+        said = {"decision": str(proposal.decision), "runbook_id": proposal.runbook_id}
+        return proposal.model_copy(update={"model_answers": said})
 
 
 # Method 2: the model answers two questions, and the harness picks the decision.
@@ -119,6 +121,7 @@ class HarnessMethod:
             decision=decision,
             runbook_id=findings.runbook_id if decision is Decision.ACTION else None,
             explanation=findings.explanation,
+            model_answers={"is_fault": findings.is_fault, "runbook_id": findings.runbook_id},
         )
 
 
@@ -180,23 +183,24 @@ class SplitMethod:
         fault = _FaultAnswer.model_validate_json(fault_call.result())
         match = _RunbookAnswer.model_validate_json(runbook_call.result())
 
-        if fault.is_fault == "yes" and match.runbook_id is not None:
-            return Proposal(
-                decision=Decision.ACTION,
-                runbook_id=match.runbook_id,
-                explanation=match.explanation,
-            )
-        if fault.is_fault == "no" and match.runbook_id is None:
-            return Proposal(
-                decision=Decision.ROUTINE, runbook_id=None, explanation=fault.explanation
-            )
+        decision = Decision.HUMAN_REVIEW
         explanation = fault.explanation
-        if fault.is_fault == "no":
+        if fault.is_fault == "yes" and match.runbook_id is not None:
+            decision = Decision.ACTION
+            explanation = match.explanation
+        elif fault.is_fault == "no" and match.runbook_id is None:
+            decision = Decision.ROUTINE
+        elif fault.is_fault == "no":
             explanation = (
                 f"The two checks disagree. The event does not look like a fault, "
                 f"but {match.runbook_id} may apply: {match.explanation}"
             )
-        return Proposal(decision=Decision.HUMAN_REVIEW, runbook_id=None, explanation=explanation)
+        return Proposal(
+            decision=decision,
+            runbook_id=match.runbook_id if decision is Decision.ACTION else None,
+            explanation=explanation,
+            model_answers={"is_fault": fault.is_fault, "runbook_id": match.runbook_id},
+        )
 
 
 _METHODS: dict[MethodName, type[ModelMethod] | type[HarnessMethod] | type[SplitMethod]] = {

@@ -6,6 +6,7 @@ import pytest
 from pydantic import BaseModel
 
 from app.methods import ModelMethod
+from app.observability import MeasuredModels, Metrics, Recorder
 from app.runbooks import load_runbooks
 from app.schemas import Decision, Proposal
 from app.triage import TriageService
@@ -45,7 +46,23 @@ def models() -> FakeModels:
 
 
 @pytest.fixture
-def service(models: FakeModels) -> TriageService:
+def metrics() -> Metrics:
+    return Metrics()
+
+
+@pytest.fixture
+def service(models: FakeModels, metrics: Metrics) -> TriageService:
+    measured = MeasuredModels(models, metrics)
+    running = {
+        "chat_model": "chat-model",
+        "embedding_model": "embedding-model",
+        "method": "model",
+        "runbook_set": "v1",
+    }
     return TriageService(
-        load_runbooks(RUNBOOK_DIR), models, ModelMethod(models), runbooks_per_event=2
+        runbooks=load_runbooks(RUNBOOK_DIR),
+        models=measured,
+        method=ModelMethod(measured),
+        recorder=Recorder(metrics, running),
+        runbooks_per_event=2,
     )

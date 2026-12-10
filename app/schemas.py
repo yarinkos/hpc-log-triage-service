@@ -37,6 +37,9 @@ class Proposal(BaseModel):
     decision: Decision
     runbook_id: str | None
     explanation: str = Field(min_length=1)
+    model_answers: dict[str, str | None] = Field(
+        default={}, description="What the model said, before our code decided. For the log."
+    )
 
 
 class Citation(BaseModel):

@@ -9,7 +9,7 @@ The dataset has no labels, so these are our own. They are judgment calls, not gr
 - `labels.yaml`: the correct answer for each type of event, with the reason. Edit this one.
 - `labeled_cases.jsonl`: real log lines with their correct answers. Generated, so do not edit it.
 
-To regenerate it:
+To regenerate it, download the [Loghub HPC dataset](https://zenodo.org/records/8196385/files/HPC.zip?download=1) and run:
 
 ```bash
 .venv/bin/python -m scripts.build_labeled_cases --log path/to/HPC.log

@@ -1,5 +1,7 @@
 # HPC Log Triage Service
 
+> **WIP:** this project is a work in progress.
+
 An HTTP service that reads one event from a high-performance computing (HPC) cluster log and tells the on-call engineer what to do with it. Every event gets one of three decisions:
 
 | Decision | Meaning |
@@ -16,7 +18,7 @@ An HTTP service that reads one event from a high-performance computing (HPC) clu
 | 2 | Every `action` cites a runbook ID and version, enforced in code | Met | `tests/test_triage.py` (missing, made-up and mismatched runbooks) |
 | 3 | If the model is unavailable or returns a bad answer, the decision is `human_review` | Met | `tests/test_triage.py`, `tests/test_models.py` |
 | 4 | Labeled cases are scored before and after a runbook update, with a release gate | Met | [eval/results/v1-vs-v2.md](eval/results/v1-vs-v2.md), `tests/test_release_gate.py` |
-| 5 | Each decision can be traced, and metrics show service health | Open | |
+| 5 | Each decision can be traced, and metrics show service health | Met | `tests/test_logs.py`, `tests/test_http.py` |
 | 6 | The Docker image runs as non-root and takes its configuration at run time | Open | |
 | 7 | Kubernetes manifests validate, with probes, limits, graceful shutdown and a NetworkPolicy | Open | |
 | 8 | CI runs lint, type checks, tests, image build, manifest validation and security scans | Open | |
@@ -74,6 +76,38 @@ Send an event:
 curl -s localhost:8080/triage -H 'Content-Type: application/json' \
   -d '{"log_line": "2555797 node-D7 clusterfilesystem fdmn.full 1072762668 1 ServerFileSystem: ServerFileSystem domain storage1241 is full"}'
 ```
+
+## Logs and metrics
+
+**Logs explain one decision.** Every decision is one JSON line on standard output. Use the `trace_id` from the response to find it:
+
+```json
+{"level": "INFO", "message": "triage_decision", "trace_id": "6df0e61d...", "log_line": "125111 node-D7 clusterfilesystem fdmn.panic ...", "decision": "human_review", "source": "model", "retrieved": {"RB-003": 0.383, "RB-006": 0.179}, "model_answers": {"is_fault": "yes", "runbook_id": null}, "error": null, "duration_ms": 2332, "method": "split", "runbook_set": "v1"}
+```
+
+This example is shortened. `model_answers` is what the model said, and `decision` is what the service did with it.
+
+**Metrics show the whole service.** `GET /metrics` returns them in Prometheus format:
+
+| Metric | What it shows |
+|---|---|
+| `triage_decisions_total` | How many decisions of each kind, and whether a rule, the model, the guardrail or the fallback made them |
+| `triage_duration_seconds` | How long each event takes |
+| `model_call_duration_seconds` | How long the NVIDIA API takes |
+| `model_call_failures_total` | Failed calls to the NVIDIA API |
+| `triage_info` | Which models, method and runbooks are running |
+
+**Health checks:** `GET /healthz` says whether the process is alive. `GET /readyz` says whether it is configured.
+
+## The API is healthy, but operators report worse advice. What first?
+
+**First, check what changed.** A health check shows that the service answers, not that its answers are good. The advice depends on the model, the method and the runbooks, and `triage_info` shows which ones are running. Compare it with the last time the advice was good. A runbook update is the likeliest cause, because it changes most often and can go wrong without any error.
+
+Then:
+
+1. **Find the bad decisions by `trace_id`.** The log shows whether the search found the wrong runbook, the model misjudged the event, or the model failed and the service fell back.
+2. **Compare the mix of decisions** in `triage_decisions_total` with last week. More `routine` could mean hidden faults.
+3. **Run the evaluation again.** If nothing changed on our side but the score fell, the hosted model itself may have changed. If the score held, the cluster may be producing new kinds of events, so add the reported cases to the labeled data.
 
 ## Evaluate
 
