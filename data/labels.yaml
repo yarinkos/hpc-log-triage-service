@@ -2,7 +2,8 @@
 # scripts/build_labeled_cases.py turns this file into labeled_cases.jsonl.
 #
 # match:    component, state, and a pattern that must match the whole content
-# group:    tune = may be used to adjust the service, test = used only for the final score
+# group:    tune = may be used to adjust the service, test = used only for the final score,
+#           fresh = added later, for a fair comparison of methods
 # doubtful: true if the answer is a judgment call
 
 - id: node-running
@@ -336,3 +337,86 @@
   group: test
   doubtful: true
   reason: "RB-006 covers errors, not aborts. Someone may have stopped it on purpose."
+
+# Fresh types, added after the first evaluation. The service was not designed around them.
+
+- id: install-succeeded
+  match: {component: 'install_cmd', state: 'success', content: '.*'}
+  decision: routine
+  group: fresh
+  reason: "The install command finished successfully."
+
+- id: shutdown-requested
+  match: {component: 'shutdown_cmd', state: 'new', content: '.*'}
+  decision: routine
+  group: fresh
+  reason: "A new shutdown command was issued. This is not a failure."
+
+- id: member-add-started
+  match: {component: 'action', state: 'start', content: 'clusterAddMember\s+\(command \d+\)'}
+  decision: routine
+  group: fresh
+  reason: "A cluster membership command started. This is not a failure."
+
+- id: member-deleted
+  match: {component: 'del_member_cmd', state: 'success', content: '.*'}
+  decision: routine
+  group: fresh
+  reason: "The command finished successfully."
+
+- id: disk-full-storage
+  match: {component: 'clusterfilesystem', state: 'fdmn.full', content: '.*storage\d+ is full'}
+  decision: action
+  runbook: RB-003
+  group: fresh
+  reason: "The exact fault RB-003 covers, on a storage domain."
+
+- id: boot-subcommands-failed
+  match: {component: 'boot_cmd', state: 'error', content: 'Failed subcommands.*'}
+  decision: action
+  runbook: RB-006
+  group: fresh
+  reason: "Part of a boot command failed."
+
+- id: cluster-halt-failed
+  match: {component: 'action', state: 'error', content: 'haltcluster\s+\(command.*'}
+  decision: action
+  runbook: RB-006
+  group: fresh
+  reason: "A halt command ended with an error."
+
+- id: node-unknown
+  match: {component: 'node', state: 'status', content: 'unknown'}
+  decision: human_review
+  group: fresh
+  reason: "The state of the node cannot be determined."
+
+- id: partition-down
+  match: {component: 'partition', state: 'status', content: 'down'}
+  decision: human_review
+  group: fresh
+  reason: "The partition is down, and the cause is unknown."
+
+- id: switch-silent
+  match: {component: 'switch_module', state: 'control', content: 'no recent update'}
+  decision: human_review
+  group: fresh
+  reason: "The switch stopped reporting. No runbook covers it."
+
+- id: install-failed
+  match: {component: 'install_cmd', state: 'error', content: 'Command Failed on:.*'}
+  decision: human_review
+  group: fresh
+  reason: "RB-006 covers boot, halt and shutdown commands, not installs."
+
+- id: member-delete-failed
+  match: {component: 'del_member_cmd', state: 'error', content: '.*'}
+  decision: human_review
+  group: fresh
+  reason: "RB-006 covers boot, halt and shutdown commands, not cluster membership."
+
+- id: temperature-missing
+  match: {component: 'node', state: 'temperature', content: ''}
+  decision: human_review
+  group: fresh
+  reason: "A temperature event with no reading. The sensor may be broken."

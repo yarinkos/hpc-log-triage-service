@@ -29,10 +29,11 @@ A related topic is not enough for `action`. For example, RB-003 covers a full fi
 
 Types marked `doubtful` could reasonably be answered differently. Their reasons say why.
 
-## Two groups
+## Three groups
 
 - **tune**: may be used to adjust the prompt or settings.
 - **test**: used only for the final score.
+- **fresh**: added after the first evaluation. The `harness` method was designed after seeing mistakes in the test group, so a fair comparison also needs event types that nobody had looked at. The `split` method was designed after seeing mistakes in this group too.
 
 All lines of one event type are in the same group. Otherwise the test would contain near copies of lines the service was adjusted on.
 

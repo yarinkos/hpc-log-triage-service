@@ -1,6 +1,7 @@
 import pytest
 
 from app.schemas import Citation, Decision, Source, TriageResponse
+from eval.compare_methods import comparison
 from eval.report import Run, to_markdown
 from eval.run_eval import CASES, load_cases
 from eval.scoring import Case, Outcome, score
@@ -29,6 +30,7 @@ def response(decision, runbook=None, source=Source.MODEL, explanation="Because."
         explanation=explanation,
         runbook=citation,
         source=source,
+        method="model",
         retrieved=[citation] if citation else [],
     )
 
@@ -66,8 +68,32 @@ def test_report_scores_only_the_test_group_and_survives_odd_text():
         score(case(REVIEW), response(ROUTINE, explanation="a | b\nc")),
         score(case(ROUTINE, group="tune"), response(ROUTINE)),
     ]
-    run = Run(runbooks="v1", chat_model="m", embedding_model="e", results=results)
+    run = Run(runbooks="v1", method="model", chat_model="m", embedding_model="e", results=results)
     report = to_markdown(run)
     assert "**Test score: 1 of 2 (50%).**" in report
     assert "| hidden fault | Called a fault routine, so nobody would look at it | 1 |" in report
     assert "a \\| b c" in report
+
+
+def test_comparison_averages_runs_and_lists_differences():
+    def run(method, *decisions):
+        cases = [case(REVIEW), case(REVIEW, group="fresh")]
+        results = [score(c, response(d)) for c, d in zip(cases, decisions, strict=True)]
+        return Run(
+            runbooks="v1", method=method, chat_model="m", embedding_model="e", results=results
+        )
+
+    report = comparison(
+        [
+            run("model", ROUTINE, REVIEW),
+            run("model", REVIEW, REVIEW),
+            run("harness", REVIEW, REVIEW),
+            run("harness", REVIEW, REVIEW),
+        ]
+    )
+    assert "| **Correct** | 0.5 (0-1) | 1 |" in report
+    assert "| hidden fault | 0.5 (0-1) | 0 |" in report
+    assert (
+        "| case-1, test | human_review | routine x1, human_review x1 | human_review x2 |" in report
+    )
+    assert "case-1, fresh" not in report

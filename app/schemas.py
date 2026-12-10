@@ -1,6 +1,9 @@
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
+type MethodName = Literal["model", "harness", "split"]
 
 
 class Decision(StrEnum):
@@ -28,8 +31,8 @@ class LogEvent(BaseModel):
         return f"{self.component} {self.state} {self.content}".strip()
 
 
-class ModelAnswer(BaseModel):
-    """What the model proposes. Guardrails decide whether to accept it."""
+class Proposal(BaseModel):
+    """What a method proposes. Guardrails decide whether to accept it."""
 
     decision: Decision
     runbook_id: str | None
@@ -54,4 +57,5 @@ class TriageResponse(BaseModel):
     runbook: Citation | None = None
     recommended_action: str | None = None
     source: Source
+    method: MethodName
     retrieved: list[Citation] = []

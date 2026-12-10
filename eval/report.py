@@ -1,23 +1,26 @@
 from pydantic import BaseModel
 
-from app.schemas import Decision, Source
+from app.schemas import Decision, MethodName, Source
 from eval.scoring import MEANINGS, Outcome, Result
 
 
 class Run(BaseModel):
     runbooks: str
+    method: MethodName
     chat_model: str
     embedding_model: str
     results: list[Result]
 
 
 def to_markdown(run: Run) -> str:
-    test = [result for result in run.results if result.case.group == "test"]
-    tune = [result for result in run.results if result.case.group == "tune"]
+    test = in_group(run.results, "test")
+    tune = in_group(run.results, "tune")
+    fresh = in_group(run.results, "fresh")
     sections = [
-        f"# Evaluation: {run.runbooks}",
+        f"# Evaluation: runbooks {run.runbooks}, method {run.method}",
         f"Models: `{run.chat_model}` and `{run.embedding_model}`",
-        f"**Test score: {_fraction(test)}.** The tune group scored {_fraction(tune)}.",
+        f"**Test score: {_fraction(test)}.** The tune group scored {_fraction(tune)}, "
+        f"and the fresh group scored {_fraction(fresh)}.",
         "Everything below is about the test group, except the list of mistakes.",
         "## By correct decision",
         "Rules answer well-known healthy events without the model, so they are shown apart.",
@@ -30,6 +33,10 @@ def to_markdown(run: Run) -> str:
         _mistake_list(run.results),
     ]
     return "\n\n".join(sections) + "\n"
+
+
+def in_group(results: list[Result], group: str) -> list[Result]:
+    return [result for result in results if result.case.group == group]
 
 
 def _correct(results: list[Result]) -> int:

@@ -1,4 +1,4 @@
-from app.schemas import Decision, ModelAnswer, Source
+from app.schemas import Decision, Proposal, Source
 
 DISK_FULL = "1 node-D7 clusterfilesystem fdmn.full 1072762668 1 ServerFileSystem domain is full"
 PSU_FAILURE = "2 node-7 node psu 1072762668 1 psu failure ambient=26"
@@ -6,13 +6,13 @@ HEALTHY = "3 node-7 node status 1072762668 1 running"
 
 
 def action(runbook_id):
-    return ModelAnswer(decision=Decision.ACTION, runbook_id=runbook_id, explanation="Because.")
+    return Proposal(decision=Decision.ACTION, runbook_id=runbook_id, explanation="Because.")
 
 
 def test_routine_event_does_not_call_the_model(service, models):
     result = service.triage(HEALTHY)
     assert (result.decision, result.source) == (Decision.ROUTINE, Source.RULE)
-    assert models.proposals == 0
+    assert models.questions == 0
 
 
 def test_action_cites_the_runbook_and_copies_its_steps(service, models):
@@ -62,4 +62,4 @@ def test_model_failure_goes_to_a_person(service, models):
 def test_unknown_format_goes_to_a_person(service, models):
     result = service.triage("this is not an HPC log line")
     assert (result.decision, result.source) == (Decision.HUMAN_REVIEW, Source.GUARDRAIL)
-    assert models.proposals == 0
+    assert models.questions == 0

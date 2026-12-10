@@ -1,6 +1,6 @@
 """Runs every labeled case through the real service and reports how well it did.
 
-Usage: python -m eval.run_eval --runbooks runbooks/v1
+Usage: python -m eval.run_eval --runbooks runbooks/v1 --method model
 """
 
 import argparse
@@ -10,9 +10,11 @@ from pathlib import Path
 
 from app.config import Settings
 from app.main import build_service
+from app.schemas import MethodName
 from eval.report import Run, to_markdown
 from eval.scoring import Case, Outcome, score
 
+METHODS: list[MethodName] = ["model", "harness", "split"]
 CASES = Path(__file__).parent.parent / "data" / "labeled_cases.jsonl"
 RESULTS = Path(__file__).parent / "results"
 
@@ -22,14 +24,9 @@ def load_cases(path: Path) -> list[Case]:
     return [Case.model_validate_json(line) for line in lines]
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--runbooks", type=Path, required=True, help="e.g. runbooks/v1")
-    parser.add_argument("--output", type=Path, default=RESULTS, help="where to save the results")
-    args = parser.parse_args()
-
+def run_cases(runbooks: Path, method: MethodName) -> Run:
     logging.disable(logging.CRITICAL)  # model failures are counted in the report instead
-    settings = Settings(runbook_dir=args.runbooks)
+    settings = Settings(runbook_dir=runbooks, triage_method=method)
     service = build_service(settings)
     cases = load_cases(CASES)
 
@@ -39,22 +36,32 @@ def main() -> int:
         results.append(result)
         print(f"[{number}/{len(cases)}] {case.id}: {result.outcome}", flush=True)
 
-    run = Run(
-        runbooks=args.runbooks.name,
+    return Run(
+        runbooks=runbooks.name,
+        method=method,
         chat_model=settings.chat_model,
         embedding_model=settings.embedding_model,
         results=results,
     )
-    args.output.mkdir(parents=True, exist_ok=True)
-    report = args.output / f"{run.runbooks}.md"
-    report.write_text(to_markdown(run), encoding="utf-8")
-    (args.output / f"{run.runbooks}.json").write_text(
-        run.model_dump_json(indent=2) + "\n", encoding="utf-8"
-    )
-    print(f"\nReport: {report}")
 
-    failures = sum(result.outcome is Outcome.MODEL_FAILURE for result in results)
-    if failures:
+
+def model_failures(run: Run) -> int:
+    return sum(result.outcome is Outcome.MODEL_FAILURE for result in run.results)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runbooks", type=Path, required=True, help="e.g. runbooks/v1")
+    parser.add_argument("--method", choices=METHODS, default="split")
+    args = parser.parse_args()
+
+    run = run_cases(args.runbooks, args.method)
+    output = RESULTS / f"{run.runbooks}-{run.method}"
+    output.with_suffix(".md").write_text(to_markdown(run), encoding="utf-8")
+    output.with_suffix(".json").write_text(run.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    print(f"\nReport: {output.with_suffix('.md')}")
+
+    if failures := model_failures(run):
         print(f"The model failed on {failures} cases, so this score cannot be trusted.")
         return 1
     return 0

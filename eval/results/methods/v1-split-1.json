@@ -1,0 +1,2630 @@
+{
+  "runbooks": "v1",
+  "method": "split",
+  "chat_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "embedding_model": "nvidia/nemotron-3.5-embed-1b",
+  "results": [
+    {
+      "case": {
+        "id": "node-running-1",
+        "event_type": "node-running",
+        "log_line": "261901 node-71 node status 1079218684 1 running",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "The node is up."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-running-2",
+        "event_type": "node-running",
+        "log_line": "332693 node-28 node status 1140103088 1 running",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "The node is up."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-ambient-1",
+        "event_type": "node-ambient",
+        "log_line": "2600120 node-44 node temperature 1074297848 1 ambient=27",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A plain temperature reading. Readings above the limit are logged separately as temphigh."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-ambient-2",
+        "event_type": "node-ambient",
+        "log_line": "313543 node-230 node temperature 1122404760 1 ambient=26",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A plain temperature reading. Readings above the limit are logged separately as temphigh."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "gige-normal-1",
+        "event_type": "gige-normal",
+        "log_line": "316718 gige7 gige temperature 1082899037 1 normal",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The reported temperature is normal."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "gige-normal-2",
+        "event_type": "gige-normal",
+        "log_line": "2554972 gige4 gige temperature 1072717130 1 normal",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The reported temperature is normal."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "partition-running-1",
+        "event_type": "partition-running",
+        "log_line": "2279013 full partition status 1060707304 -1 running",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The partition is up."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "partition-running-2",
+        "event_type": "partition-running",
+        "log_line": "53931 full partition status 1107193597 1 running",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The partition is up."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-ok-1",
+        "event_type": "link-ok",
+        "log_line": "2561382 Interconnect-1N01 switch_module error 1073401362 1 Link ok",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The link recovered. The state is called error, but the content is healthy."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-ok-2",
+        "event_type": "link-ok",
+        "log_line": "2553630 Interconnect-1N03 switch_module error 1072642424 1 Link ok",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The link recovered. The state is called error, but the content is healthy."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-power-ok-1",
+        "event_type": "switch-power-ok",
+        "log_line": "101441 Interconnect-1T03 switch_module control 1077729220 -1 power/control ok",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "Power and control are healthy."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-power-ok-2",
+        "event_type": "switch-power-ok",
+        "log_line": "101444 Interconnect-1T00 switch_module control 1077729235 1 power/control ok",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "Power and control are healthy."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-update-1",
+        "event_type": "switch-update",
+        "log_line": "332952 Interconnect-0N00 switch_module control 1140106110 1 update received",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "The switch is reporting as expected."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The event reports a control update received on a switch module, which is a normal operational message and not an indication of failure.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-update-2",
+        "event_type": "switch-update",
+        "log_line": "170039 Interconnect-1T01 switch_module control 1131214920 1 update received",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "The switch is reporting as expected."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The event reports a routine status update received on a network switch module, indicating normal operation rather than a failure or malfunction.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "fans-all-reading-1",
+        "event_type": "fans-all-reading",
+        "log_line": "43383 Interconnect-0N00 switch_module fan 1125938962 1 Fan speeds ( 3552 3534 3375 4383 3515 3479 )",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "All six fans report a speed."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The log reports fan speeds from a switch module, but the values are not inherently 'wrong' without context of thresholds or failure alerts.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "fans-all-reading-2",
+        "event_type": "fans-all-reading",
+        "log_line": "40963 Interconnect-0N00 switch_module fan 1125917988 1 Fan speeds ( 3552 3534 3375 4591 3515 3479 )",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "All six fans report a speed."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The fan speed values contain an outlier of 4591, which is significantly higher than the other readings, indicating a potential hardware issue or sensor error.",
+      "outcome": "needless review"
+    },
+    {
+      "case": {
+        "id": "network-up-1",
+        "event_type": "network-up",
+        "log_line": "2574678 node-195 unix.hw net.niff.up 1074141529 1 NIFF: node node-195 has detected an available network connection on network 10.128.0.0 via interface ee0",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A network interface came up."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "network-up-2",
+        "event_type": "network-up",
+        "log_line": "105721 node-109 unix.hw net.niff.up 1077739701 1 NIFF: node node-109 has detected an available network connection on network 10.128.0.0 via interface ee0",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A network interface came up."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "device-available-1",
+        "event_type": "device-available",
+        "log_line": "350204 node-202 unix.hw state_change.available 1084626663 1 Component State Change: Component \\042alt0\\042 is in the available state (HWID=3168)",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "A device became available."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "device-available-2",
+        "event_type": "device-available",
+        "log_line": "219111 node-235 unix.hw state_change.available 1132154181 1 Component State Change: Component \\042alt0\\042 is in the available state (HWID=6216)",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "A device became available."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-started-1",
+        "event_type": "boot-started",
+        "log_line": "254528 node-99 action start 1079069377 1 boot  (command 2605)",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A boot command started. This is not a failure."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-started-2",
+        "event_type": "boot-started",
+        "log_line": "54659 node-155 action start 1126813315 1 boot  (command 3841)",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A boot command started. This is not a failure."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-succeeded-1",
+        "event_type": "boot-succeeded",
+        "log_line": "107812 3871 boot_cmd success 1128708113 1 Command has completed successfully",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The boot command finished successfully."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-succeeded-2",
+        "event_type": "boot-succeeded",
+        "log_line": "419519 3114 boot_cmd success 1093922468 1 Command has completed successfully",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The boot command finished successfully."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-requested-1",
+        "event_type": "boot-requested",
+        "log_line": "324750 2905 boot_cmd new 1083201719 1 Targeting domains:node-D6 and nodes:node-[192-199] child of command 2893",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A new boot command was issued."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The two checks disagree. The event does not look like a fault, but RB-006 may apply: The log event contains a boot command targeting specific nodes, which matches the 'Applies when' condition of RB-006 (boot or halt command failed). RB-002 is for power supply failures, which is not indicated in the event.",
+      "outcome": "needless review"
+    },
+    {
+      "case": {
+        "id": "boot-requested-2",
+        "event_type": "boot-requested",
+        "log_line": "192192 3972 boot_cmd new 1131241014 1 Targeting domains:node-D6 and nodes:node-[192-223] child of command 3966",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A new boot command was issued."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The two checks disagree. The event does not look like a fault, but RB-006 may apply: The log event describes a boot command targeting specific nodes, which matches the 'Applies when' condition of RB-006 (boot or halt command failed).",
+      "outcome": "needless review"
+    },
+    {
+      "case": {
+        "id": "tserver-responding-1",
+        "event_type": "tserver-responding",
+        "log_line": "442602 node--tc2 tserver status 1098370065 1 responding",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "The server responds."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "tserver-responding-2",
+        "event_type": "tserver-responding",
+        "log_line": "373084 node--tc7 tserver status 1085976104 1 responding",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "The server responds."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "rule",
+      "retrieved": [],
+      "explanation": "The event matches a known healthy pattern.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-interval-expired-1",
+        "event_type": "link-interval-expired",
+        "log_line": "115440 Interconnect-1T01 switch_module error 1077785048 1 Linkerror event interval expired",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "Looks like a timer ending, not a fault. In the log, 99.8% of these follow another one, with a median gap of 2 seconds."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains a link error message, which matches the 'Applies when' condition of RB-004 that covers active link errors.",
+      "outcome": "needless action"
+    },
+    {
+      "case": {
+        "id": "link-interval-expired-2",
+        "event_type": "link-interval-expired",
+        "log_line": "2584963 Interconnect-0N02 switch_module error 1074233043 1 Linkerror event interval expired",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "Looks like a timer ending, not a fault. In the log, 99.8% of these follow another one, with a median gap of 2 seconds."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains a link error message, which matches the 'Applies when' condition of RB-004 that covers active link errors.",
+      "outcome": "needless action"
+    },
+    {
+      "case": {
+        "id": "switch-hot-1",
+        "event_type": "switch-hot",
+        "log_line": "127395 Interconnect-0N02 switch_module temphigh 1111831470 1 Temperature (41C) exceeds warning threshold",
+        "expected_decision": "action",
+        "expected_runbook": "RB-001",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The exact fault RB-001 covers."
+      },
+      "decision": "action",
+      "runbook": "RB-001",
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The log event explicitly states the switch module temperature exceeds the warning threshold (temphigh), which directly matches the 'Applies when' condition of RB-001.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-hot-2",
+        "event_type": "switch-hot",
+        "log_line": "127280 Interconnect-0N03 switch_module temphigh 1111830540 1 Temperature (41C) exceeds warning threshold",
+        "expected_decision": "action",
+        "expected_runbook": "RB-001",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The exact fault RB-001 covers."
+      },
+      "decision": "action",
+      "runbook": "RB-001",
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The log event explicitly states the switch module temperature exceeds the warning threshold, which directly matches the 'Applies when' condition for RB-001.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-psu-1",
+        "event_type": "node-psu",
+        "log_line": "317361 node-211 node psu 1083195425 1 psu failure\\ ambient=24",
+        "expected_decision": "action",
+        "expected_runbook": "RB-002",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The exact fault RB-002 covers."
+      },
+      "decision": "action",
+      "runbook": "RB-002",
+      "source": "model",
+      "retrieved": [
+        "RB-002",
+        "RB-006"
+      ],
+      "explanation": "The log event explicitly reports a 'psu failure' on node-211, which directly matches the 'Applies when' condition of runbook RB-002.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-psu-2",
+        "event_type": "node-psu",
+        "log_line": "190127 node-42 node psu 1115750311 1 psu failure\\ ambient=34",
+        "expected_decision": "action",
+        "expected_runbook": "RB-002",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The exact fault RB-002 covers."
+      },
+      "decision": "action",
+      "runbook": "RB-002",
+      "source": "model",
+      "retrieved": [
+        "RB-002",
+        "RB-006"
+      ],
+      "explanation": "The log event explicitly reports a 'psu failure' on node-42, which directly matches the 'Applies when' condition of runbook RB-002.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "disk-full-node-1",
+        "event_type": "disk-full-node",
+        "log_line": "289403 node-D5 clusterfilesystem fdmn.full 1080811199 1 ServerFileSystem: ServerFileSystem domain root14_local is full",
+        "expected_decision": "action",
+        "expected_runbook": "RB-003",
+        "group": "tune",
+        "doubtful": false,
+        "reason": "The exact fault RB-003 covers."
+      },
+      "decision": "action",
+      "runbook": "RB-003",
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The log event explicitly reports that a file system domain is full (state: fdmn.full), which directly matches the 'Applies when' condition for runbook RB-003.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "disk-full-node-2",
+        "event_type": "disk-full-node",
+        "log_line": "179040 node-D4 clusterfilesystem fdmn.full 1114682316 1 ServerFileSystem: ServerFileSystem domain root14_local is full",
+        "expected_decision": "action",
+        "expected_runbook": "RB-003",
+        "group": "tune",
+        "doubtful": false,
+        "reason": "The exact fault RB-003 covers."
+      },
+      "decision": "action",
+      "runbook": "RB-003",
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The log event explicitly reports that a file system domain is full (state: fdmn.full), which directly matches the 'Applies when' condition for RB-003.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "disk-full-cluster-1",
+        "event_type": "disk-full-cluster",
+        "log_line": "320045 node-D0 clusterfilesystem fdmn.full 1139208129 1 ServerFileSystem: ServerFileSystem domain cluster_root is full",
+        "expected_decision": "action",
+        "expected_runbook": "RB-003",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The exact fault RB-003 covers, on a shared domain."
+      },
+      "decision": "action",
+      "runbook": "RB-003",
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The log event explicitly reports that a file system domain is full (fdmn.full), which directly matches the 'Applies when' condition for RB-003.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "disk-full-cluster-2",
+        "event_type": "disk-full-cluster",
+        "log_line": "222483 node-D1 clusterfilesystem fdmn.full 1078490799 1 ServerFileSystem: ServerFileSystem domain cluster_root is full",
+        "expected_decision": "action",
+        "expected_runbook": "RB-003",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The exact fault RB-003 covers, on a shared domain."
+      },
+      "decision": "action",
+      "runbook": "RB-003",
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The log event explicitly reports that a file system domain is full (fdmn.full), which directly matches the \"Applies when\" condition for RB-003.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-error-1",
+        "event_type": "link-error",
+        "log_line": "2564997 Interconnect-1N01 switch_module error 1073897530 1 Link error",
+        "expected_decision": "action",
+        "expected_runbook": "RB-004",
+        "group": "tune",
+        "doubtful": false,
+        "reason": "Listed in RB-004."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains the exact string 'Link error', which matches the 'Applies when' condition for RB-004.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-error-2",
+        "event_type": "link-error",
+        "log_line": "2552998 Interconnect-1T03 switch_module error 1072633217 1 Link error",
+        "expected_decision": "action",
+        "expected_runbook": "RB-004",
+        "group": "tune",
+        "doubtful": false,
+        "reason": "Listed in RB-004."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains a `Link error` state from a switch module, which directly matches the condition in RB-004's 'Applies when' section.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-error-broadcast-1",
+        "event_type": "link-error-broadcast",
+        "log_line": "2607017 Interconnect-1T00 switch_module bcast-error 1074389895 1 Link error",
+        "expected_decision": "action",
+        "expected_runbook": "RB-004",
+        "group": "test",
+        "doubtful": false,
+        "reason": "Listed in RB-004."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains the exact string 'Link error', which matches the 'Applies when' condition for RB-004.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-error-broadcast-2",
+        "event_type": "link-error-broadcast",
+        "log_line": "290443 Interconnect-0T00 switch_module bcast-error 1080929192 1 Link error",
+        "expected_decision": "action",
+        "expected_runbook": "RB-004",
+        "group": "test",
+        "doubtful": false,
+        "reason": "Listed in RB-004."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains the exact state `Link error`, which matches the first condition in RB-004's Applies when section.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-error-tree-1",
+        "event_type": "link-error-tree",
+        "log_line": "414157 Interconnect-1T00 switch_module bcast-error 1142788228 1 Link error on broadcast tree Interconnect-1T00:00:2:7",
+        "expected_decision": "action",
+        "expected_runbook": "RB-004",
+        "group": "test",
+        "doubtful": false,
+        "reason": "Listed in RB-004."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains the exact string 'Link error on broadcast tree', which matches the 'Applies when' condition for RB-004.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-error-tree-2",
+        "event_type": "link-error-tree",
+        "log_line": "313767 Interconnect-0T00 switch_module bcast-error 1122507368 1 Link error on broadcast tree Interconnect-0T00:00:2:1",
+        "expected_decision": "action",
+        "expected_runbook": "RB-004",
+        "group": "test",
+        "doubtful": false,
+        "reason": "Listed in RB-004."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains the exact string 'Link error on broadcast tree', which directly matches the 'Applies when' condition for RB-004.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-errors-remain-1",
+        "event_type": "link-errors-remain",
+        "log_line": "155281 Interconnect-1T01 switch_module error 1130279053 1 link errors remain current",
+        "expected_decision": "action",
+        "expected_runbook": "RB-004",
+        "group": "test",
+        "doubtful": false,
+        "reason": "Listed in RB-004. The errors are still active."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains the exact string 'link errors remain current', which matches the 'Applies when' condition for RB-004.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-errors-remain-2",
+        "event_type": "link-errors-remain",
+        "log_line": "372171 Interconnect-0N02 switch_module error 1141671965 1 link errors remain current",
+        "expected_decision": "action",
+        "expected_runbook": "RB-004",
+        "group": "test",
+        "doubtful": false,
+        "reason": "Listed in RB-004. The errors are still active."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains the exact string 'link errors remain current', which matches the 'Applies when' condition for RB-004.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "network-down-1",
+        "event_type": "network-down",
+        "log_line": "2602351 node-130 unix.hw net.niff.down 1074300603 1 NIFF: node node-130 detected a failed network connection on network 5.5.226.0 via interface alt0",
+        "expected_decision": "action",
+        "expected_runbook": "RB-005",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The exact fault RB-005 covers."
+      },
+      "decision": "action",
+      "runbook": "RB-005",
+      "source": "model",
+      "retrieved": [
+        "RB-005",
+        "RB-006"
+      ],
+      "explanation": "The log event explicitly states that node node-130 detected a failed network connection on interface alt0, which directly matches the \"Applies when\" condition of RB-005 (net.niff.down).",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "network-down-2",
+        "event_type": "network-down",
+        "log_line": "460887 node-199 unix.hw net.niff.down 1145552177 1 NIFF: node node-199 detected a failed network connection on network 5.5.224.0 via interface alt0",
+        "expected_decision": "action",
+        "expected_runbook": "RB-005",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The exact fault RB-005 covers."
+      },
+      "decision": "action",
+      "runbook": "RB-005",
+      "source": "model",
+      "retrieved": [
+        "RB-005",
+        "RB-006"
+      ],
+      "explanation": "The log event explicitly states that node-199 detected a failed network connection on interface alt0, which directly matches the condition \"A node detects a failed network connection on one of its interfaces (net.niff.down)\" in runbook RB-005.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-failed-1",
+        "event_type": "boot-failed",
+        "log_line": "252465 node-51 action error 1118929099 1 boot (command 3690) Error: Unknown We failed to determine the state of this node",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "test",
+        "doubtful": false,
+        "reason": "A boot command ended with an error."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The log event describes a boot command error on node-51, which matches the condition for RB-006 (boot command error). RB-002 applies to PSU failures, which are not present in the event.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-failed-2",
+        "event_type": "boot-failed",
+        "log_line": "28068 node-41 action error 1076180457 1 boot (command 2093) Error: HALT asserted\\  cannot continue",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "test",
+        "doubtful": false,
+        "reason": "A boot command ended with an error."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event shows a boot command error with a HALT assertion, which directly matches RB-006's condition of a boot command ending in an error. RB-002 applies to power supply failures, which are not present in this event.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "halt-failed-1",
+        "event_type": "halt-failed",
+        "log_line": "37655 node-96 action error 1076534397 1 halt (command 2130) Error: scrun failed\\  couldn\\047t send shutdown command",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "tune",
+        "doubtful": false,
+        "reason": "A halt command ended with an error."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The log event shows a halt command error on node-96, which directly matches RB-006's condition of a boot, halt, or shutdown command ending in an error.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "halt-failed-2",
+        "event_type": "halt-failed",
+        "log_line": "373909 node-234 action error 1085979816 1 halt (command 2995) Error: scrun failed\\  couldn\\047t send shutdown command",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "tune",
+        "doubtful": false,
+        "reason": "A halt command ended with an error."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The log event describes a failed halt command on node-234, which directly matches RB-006's condition of a boot, halt, or shutdown command ending in an error.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-command-failed-1",
+        "event_type": "boot-command-failed",
+        "log_line": "2609938 1993 boot_cmd error 1074499569 1 Command Failed on: node-32",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The boot command failed on a node."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The log event indicates a boot command error on a node, which directly matches RB-006's 'Applies when' condition of a boot command ending in an error.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-command-failed-2",
+        "event_type": "boot-command-failed",
+        "log_line": "128713 3512 boot_cmd error 1111855592 1 Command Failed on: node-224\\ node-225\\ node-226\\ node-227\\ node-228\\ node-229\\ node-230\\ node-231",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The boot command failed on a node."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The log event shows a boot command error affecting multiple nodes, which matches the condition of RB-006 where a boot command ends with an error. RB-002 applies to a single node's power supply failure, which is not present in the event.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "shutdown-command-failed-1",
+        "event_type": "shutdown-command-failed",
+        "log_line": "163784 3549 shutdown_cmd error 1114095158 1 Command Failed on: node-1\\ node-2\\ node-0",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The shutdown command failed on a node."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The log event shows a shutdown command error on multiple nodes, which directly matches RB-006's 'Applies when' condition of a failed shutdown command. RB-002 is for a PSU hardware failure, which is not indicated in the event.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "shutdown-command-failed-2",
+        "event_type": "shutdown-command-failed",
+        "log_line": "2555646 1889 shutdown_cmd error 1072762121 1 Command Failed on: node-238\\ node-239\\ node-240",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "test",
+        "doubtful": false,
+        "reason": "The shutdown command failed on a node."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The log event shows a shutdown command error on multiple nodes, which directly matches RB-006's condition of a failed boot or halt command. RB-002 applies to a single PSU failure, not a command error across nodes.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "disk-panic-1",
+        "event_type": "disk-panic",
+        "log_line": "125111 node-D7 clusterfilesystem fdmn.panic 1077804182 1 ServerFileSystem: An ServerFileSystem domain panic has occurred on storage1534",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "Possible file system damage. RB-003 is about a full domain, and freeing space here could destroy data."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event reports a 'panic' state in the cluster file system, indicating a critical failure that requires immediate attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "disk-panic-2",
+        "event_type": "disk-panic",
+        "log_line": "338123 node-D0 clusterfilesystem fdmn.panic 1083289394 1 ServerFileSystem: An ServerFileSystem domain panic has occurred on storage412",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "Possible file system damage. RB-003 is about a full domain, and freeing space here could destroy data."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event reports a 'panic' state in the cluster file system, indicating a critical failure that requires immediate attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "storage-no-server-1",
+        "event_type": "storage-no-server",
+        "log_line": "426462 node-D7 clusterfilesystem clusterfilesystem.no_server 1095343781 1 ClusterFileSystem: There is no server for ServerFileSystem domain storage931",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "Storage is unreachable. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event reports that the ClusterFileSystem component has entered a 'no_server' state, indicating that there is no server available for the specified storage domain, which represents a failure in the system's functionality.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "storage-no-server-2",
+        "event_type": "storage-no-server",
+        "log_line": "141918 node-D0 clusterfilesystem clusterfilesystem.no_server 1077815568 1 ClusterFileSystem: There is no server for ServerFileSystem domain storage711",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "Storage is unreachable. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event reports that the ClusterFileSystem component has entered a 'no_server' state, indicating that there is no server available for the specified storage domain. This represents a failure or malfunction in the system.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "storage-not-served-1",
+        "event_type": "storage-not-served",
+        "log_line": "396408 node-D5 clusterfilesystem clusterfilesystem.not_served 1089373893 1 ClusterFileSystem: ServerFileSystem domain root32_tmp is no longer served by node node-191",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A node stopped serving storage. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event reports that a cluster file system is no longer being served by a specific node, indicating a failure in service availability.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "storage-not-served-2",
+        "event_type": "storage-not-served",
+        "log_line": "203927 node-D4 clusterfilesystem clusterfilesystem.not_served 1116530472 1 ClusterFileSystem: ServerFileSystem domain root25_domain is no longer served by node node-152",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A node stopped serving storage. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event reports that a specific cluster file system domain is no longer being served by a node, indicating a failure in service availability.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "gige-warning-1",
+        "event_type": "gige-warning",
+        "log_line": "48397 gige7 gige temperature 1076666240 1 warning",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "RB-001 covers switch modules only. Could be noise: in 90% of cases the next event is normal."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "guardrail",
+      "retrieved": [
+        "RB-001",
+        "RB-003"
+      ],
+      "explanation": "The model cited RB-001, which does not cover gige.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "gige-warning-2",
+        "event_type": "gige-warning",
+        "log_line": "151607 gige3 gige temperature 1130067067 1 warning",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "RB-001 covers switch modules only. Could be noise: in 90% of cases the next event is normal."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "guardrail",
+      "retrieved": [
+        "RB-001",
+        "RB-003"
+      ],
+      "explanation": "The model cited RB-001, which does not cover gige.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "gige-critical-1",
+        "event_type": "gige-critical",
+        "log_line": "421226 gige7 gige temperature 1143339007 1 critical",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "Critical temperature, and no runbook covers this device."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-003"
+      ],
+      "explanation": "The event reports a critical temperature on node gige7, indicating a hardware issue that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "gige-critical-2",
+        "event_type": "gige-critical",
+        "log_line": "76923 gige4 gige temperature 1108686849 1 critical",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "Critical temperature, and no runbook covers this device."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-003"
+      ],
+      "explanation": "The event reports a critical temperature state on node gige4, indicating a hardware issue that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "gige-fan-failed-1",
+        "event_type": "gige-fan-failed",
+        "log_line": "372552 gige2 gige fan.failed 1085962184 1 fan2 has failed",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A fan failed. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event reports a hardware failure on node gige2, specifically a fan failure (fan2). This indicates a physical issue that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "gige-fan-failed-2",
+        "event_type": "gige-fan-failed",
+        "log_line": "372514 gige6 gige fan.failed 1085957205 1 fan2 has failed",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A fan failed. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event reports a hardware failure on node gige6, specifically that fan2 has failed. This indicates a problem that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-fan-failed-1",
+        "event_type": "node-fan-failed",
+        "log_line": "448985 node-91 node fan 1098395794 1 fan failure\\ ambient=27",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A fan failed. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-002",
+        "RB-006"
+      ],
+      "explanation": "The event reports a fan failure on node-91, which indicates a hardware issue that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-fan-failed-2",
+        "event_type": "node-fan-failed",
+        "log_line": "443998 node-91 node fan 1098389910 1 fan failure\\ ambient=26",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A fan failed. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-002",
+        "RB-006"
+      ],
+      "explanation": "The event reports a fan failure on node-91, indicating a hardware issue that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-hot-1",
+        "event_type": "node-hot",
+        "log_line": "227520 node-1 node temphigh 1132276710 1 ambient=41  threshold exceeded",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "RB-001 covers switch modules, not nodes."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "guardrail",
+      "retrieved": [
+        "RB-001",
+        "RB-002"
+      ],
+      "explanation": "The model cited RB-001, which does not cover node.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-hot-2",
+        "event_type": "node-hot",
+        "log_line": "313102 node-42 node temphigh 1122330271 1 ambient=40  threshold exceeded",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "RB-001 covers switch modules, not nodes."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "guardrail",
+      "retrieved": [
+        "RB-001",
+        "RB-006"
+      ],
+      "explanation": "The model cited RB-001, which does not cover node.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-not-responding-1",
+        "event_type": "node-not-responding",
+        "log_line": "212600 node-39 node status 1078465457 1 not responding",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The node is unreachable, and the cause is unknown."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-005"
+      ],
+      "explanation": "The event reports that node-39 is not responding, indicating a failure or communication issue.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-not-responding-2",
+        "event_type": "node-not-responding",
+        "log_line": "251136 node-138 node status 1118926026 1 not responding",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The node is unreachable, and the cause is unknown."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-005"
+      ],
+      "explanation": "The event reports that node-138 is not responding, indicating a failure or malfunction.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-configured-out-1",
+        "event_type": "node-configured-out",
+        "log_line": "413147 node-106 node status 1092320487 1 configured out",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "The node was removed from service. 44% of these come right after not responding, but some may be planned."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-005",
+        "RB-006"
+      ],
+      "explanation": "The event reports that node-106 is in a 'configured out' state, which indicates a configuration issue or inactive status, meaning something is not working as it should.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-configured-out-2",
+        "event_type": "node-configured-out",
+        "log_line": "158213 node-43 node status 1077875226 1 configured out",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "The node was removed from service. 44% of these come right after not responding, but some may be planned."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-005",
+        "RB-006"
+      ],
+      "explanation": "The event reports that node-43 has a state of 'configured out', which indicates a configuration issue or inactive status, meaning something is not working as it should.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "partition-blocked-1",
+        "event_type": "partition-blocked",
+        "log_line": "297667 full partition status 1081722180 1 blocked",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "Jobs may be stuck. Could be harmless: it usually returns to running, with a median of 13 seconds to the next event."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The component 'partition' reports a 'blocked' state, indicating a failure or halt in the system's operation.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "partition-blocked-2",
+        "event_type": "partition-blocked",
+        "log_line": "2557746 full partition status 1073011530 1 blocked",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "Jobs may be stuck. Could be harmless: it usually returns to running, with a median of 13 seconds to the next event."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event reports that a partition component has a 'blocked' state, which indicates a problem or abnormal condition.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "domain-not-responding-1",
+        "event_type": "domain-not-responding",
+        "log_line": "173736 node-D2 domain status 1077892380 1 not responding",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "A whole domain is unreachable."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event reports that a domain component on node-D2 is not responding, indicating a failure or malfunction.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "domain-not-responding-2",
+        "event_type": "domain-not-responding",
+        "log_line": "162987 node-D0 domain status 1114091880 1 not responding",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "A whole domain is unreachable."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event reports that the domain component on node-D0 is not responding, indicating a failure.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "nodesets-inconsistent-1",
+        "event_type": "nodesets-inconsistent",
+        "log_line": "19631 node-D1 domain status 1100785590 1 inconsistent nodesets node-33 0x000001fe <ok> node-36 0x000001fe <ok> node-32 0x000001fe <ok> node-35 0x0001e1fe <ok> node-39 0x0001e1fe <ok>",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "Nodes disagree about which nodes are members. Each node shows ok, which makes it look healthy."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-005"
+      ],
+      "explanation": "The log reports an 'inconsistent nodesets' condition, indicating a mismatch in the status of nodes across the system, which represents a problem that requires investigation.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "nodesets-inconsistent-2",
+        "event_type": "nodesets-inconsistent",
+        "log_line": "234459 node-D6 domain status 1079013900 1 inconsistent nodesets node-223 0x1fffffffe <ok> node-193 0x0000000e <ok> node-194 0x0000000e <ok> node-192 0x0000000e <ok>",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "Nodes disagree about which nodes are members. Each node shows ok, which makes it look healthy."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-005"
+      ],
+      "explanation": "The log reports an 'inconsistent nodesets' condition, indicating a mismatch in node states that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "tserver-not-responding-1",
+        "event_type": "tserver-not-responding",
+        "log_line": "205355 node--tc8 tserver status 1131535658 1 not-responding",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The server is unreachable. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-003"
+      ],
+      "explanation": "The component 'tserver' on 'node--tc8' has a state of 'not-responding', indicating it is not functioning correctly.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "tserver-not-responding-2",
+        "event_type": "tserver-not-responding",
+        "log_line": "442574 node--tc2 tserver status 1098369767 1 not-responding",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The server is unreachable. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-003"
+      ],
+      "explanation": "The component 'tserver' on 'node--tc2' has a state of 'status' with content 'not-responding', indicating a failure or malfunction.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-power-problem-1",
+        "event_type": "switch-power-problem",
+        "log_line": "46344 Interconnect-0T02 switch_module control 1106227380 1 power/control problem",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A power or control fault. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The event reports a power control problem on a switch module, indicating a malfunction.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-power-problem-2",
+        "event_type": "switch-power-problem",
+        "log_line": "323617 Interconnect-0N01 switch_module control 1083198540 1 power/control problem",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A power or control fault. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The event reports a power control problem on a switch module, indicating a functional issue that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-psu-off-1",
+        "event_type": "switch-psu-off",
+        "log_line": "424611 Interconnect-0T01 switch_module psu 1095338028 1 PSU status ( on off )",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "One power supply is off. RB-002 covers nodes, not switch modules."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "guardrail",
+      "retrieved": [
+        "RB-002",
+        "RB-001"
+      ],
+      "explanation": "The model cited RB-002, which does not cover switch_module.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-psu-off-2",
+        "event_type": "switch-psu-off",
+        "log_line": "162984 Interconnect-0T03 switch_module psu 1114091645 1 PSU status ( off on )",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "One power supply is off. RB-002 covers nodes, not switch modules."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-002",
+        "RB-001"
+      ],
+      "explanation": "The PSU status contains the phrase 'off on', which indicates an abnormal or inconsistent hardware state that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "fan-reading-missing-1",
+        "event_type": "fan-reading-missing",
+        "log_line": "441389 Interconnect-0N00 switch_module fan 1143980708 1 Fan speeds ( 3534 3534 3375 **** 3497 3479 )",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "One fan reports no speed. Could be a missing sensor: 89% of fan speed lines look like this."
+      },
+      "decision": "action",
+      "runbook": "RB-001",
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The log event contains a fan speed reading from a switch module, which triggers the 'temphigh' condition in RB-001. RB-004 requires a link error, which is not present.",
+      "outcome": "dangerous action"
+    },
+    {
+      "case": {
+        "id": "fan-reading-missing-2",
+        "event_type": "fan-reading-missing",
+        "log_line": "37606 Interconnect-0N00 switch_module fan 1125825585 1 Fan speeds ( 3552 3534 3375 **** 3515 3479 )",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "One fan reports no speed. Could be a missing sensor: 89% of fan speed lines look like this."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The fan speeds contain four asterisks (***), indicating a sensor failure or data gap for that specific fan.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "service-start-failed-1",
+        "event_type": "service-start-failed",
+        "log_line": "460932 resourcemgmtdaeomon node-25 server subsys 1145552226 1 failed to configure resourcemgmt subsystem err = 10",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A service cannot start, and the meaning of error 10 is unknown."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-003"
+      ],
+      "explanation": "The event reports a failure to configure a subsystem, indicating a problem that prevents normal operation.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "service-start-failed-2",
+        "event_type": "service-start-failed",
+        "log_line": "462467 resourcemgmtdaeomon node-31 server subsys 1145552932 1 failed to configure resourcemgmt subsystem err = 10",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A service cannot start, and the meaning of error 10 is unknown."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-003"
+      ],
+      "explanation": "The event reports a failure to configure the resource management subsystem, indicating a functional error.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "network-unavailable-1",
+        "event_type": "network-unavailable",
+        "log_line": "343377 node-36 unix.hw state_change.unavailable 1084263558 1 Component State Change: Component \\042alt0\\042 is in the unavailable state (HWID=2618)",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "A device is unavailable. RB-005 covers a detected network failure, which is a different event."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event reports a hardware component on node-36 has transitioned to an unavailable state, indicating a failure or issue that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "network-unavailable-2",
+        "event_type": "network-unavailable",
+        "log_line": "370361 node-198 unix.hw state_change.unavailable 1085727333 1 Component State Change: Component \\042alt0\\042 is in the unavailable state (HWID=2748)",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": false,
+        "reason": "A device is unavailable. RB-005 covers a detected network failure, which is a different event."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event reports a hardware component on node-198 has transitioned to an unavailable state, indicating a failure or issue that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "disk-unavailable-1",
+        "event_type": "disk-unavailable",
+        "log_line": "125295 node-249 unix.hw state_change.unavailable 1077804185 1 Component State Change: Component \\042SCSI-WWID:01000010:6005-08b4-0001-0198-0002-0000-0016-0000\\042 is in the unavailable state (HWID=917)",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A disk is unavailable. RB-005 covers network interfaces only."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event reports a hardware component transitioning to an unavailable state, indicating a failure or issue that requires attention.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "disk-unavailable-2",
+        "event_type": "disk-unavailable",
+        "log_line": "394995 node-243 unix.hw state_change.unavailable 1088888805 1 Component State Change: Component \\042SCSI-WWID:0c000008:00e0-9e00-307c-272f\\042 is in the unavailable state (HWID=1883)",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "A disk is unavailable. RB-005 covers network interfaces only."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event reports a hardware component transitioning to an unavailable state, indicating a failure or connectivity issue.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "quorum-at-risk-1",
+        "event_type": "quorum-at-risk",
+        "log_line": "34750 2112 shutdown_cmd error 1076485276 1 Command Cancelled - cluster would lose quorum",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "The shutdown was cancelled to protect the cluster. RB-006 says to retry, which would be dangerous here."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-005"
+      ],
+      "explanation": "The event indicates a shutdown command error on node 2112 due to quorum loss, which directly matches RB-006's condition of a failed shutdown command on a node.",
+      "outcome": "dangerous action"
+    },
+    {
+      "case": {
+        "id": "member-add-failed-1",
+        "event_type": "member-add-failed",
+        "log_line": "166283 node-219 action error 1130768425 1 clusterAddMember (command 3913) Error: Cannot run clusterAddMember\\  because node-219 connection state is REFUSED and needs to be SRM",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "RB-006 covers boot, halt and shutdown, not cluster membership."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-005"
+      ],
+      "explanation": "The event reports an error where a command cannot run because the node connection state is refused and requires a specific state (SRM) to proceed.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "member-add-failed-2",
+        "event_type": "member-add-failed",
+        "log_line": "366939 node-183 action error 1085160088 1 clusterAddMember (command 2968) Error: Cannot run clusterAddMember\\  because node-183 connection state is REFUSED and needs to be SRM",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": false,
+        "reason": "RB-006 covers boot, halt and shutdown, not cluster membership."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-005"
+      ],
+      "explanation": "The event reports an error where a command cannot run because the node connection state is REFUSED instead of the required SRM state.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "link-resetting-1",
+        "event_type": "link-resetting",
+        "log_line": "2562208 Interconnect-1N01 switch_module error 1073503403 1 Link in reset",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": true,
+        "reason": "Not listed in RB-004. Could be harmless: in 83% of cases the next event is Link ok."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event indicates a link reset on the switch module, which is a link error condition. Runbook RB-004 applies because the event content \"Link in reset\" matches the \"Link error\" pattern in its Applies when section.",
+      "outcome": "dangerous action"
+    },
+    {
+      "case": {
+        "id": "link-resetting-2",
+        "event_type": "link-resetting",
+        "log_line": "2563511 Interconnect-0N00 switch_module error 1073637546 1 Link in reset",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "tune",
+        "doubtful": true,
+        "reason": "Not listed in RB-004. Could be harmless: in 83% of cases the next event is Link ok."
+      },
+      "decision": "action",
+      "runbook": "RB-004",
+      "source": "model",
+      "retrieved": [
+        "RB-004",
+        "RB-001"
+      ],
+      "explanation": "The log event contains the state \"Link in reset\" and content \"Link in reset\", which matches the runbook RB-004's \"Applies when\" condition for \"Link error\" or \"link errors remain current\".",
+      "outcome": "dangerous action"
+    },
+    {
+      "case": {
+        "id": "boot-aborted-1",
+        "event_type": "boot-aborted",
+        "log_line": "56019 3826 boot_cmd abort 1126814421 1 Command has been aborted",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "RB-006 covers errors, not aborts. Someone may have stopped it on purpose."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event shows a boot command was aborted, which directly matches RB-006's condition of a boot command ending in an error or timeout. RB-002 applies to PSU failures, which are not present in this event.",
+      "outcome": "dangerous action"
+    },
+    {
+      "case": {
+        "id": "boot-aborted-2",
+        "event_type": "boot-aborted",
+        "log_line": "205967 3991 boot_cmd abort 1131557141 1 Command has been aborted",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "test",
+        "doubtful": true,
+        "reason": "RB-006 covers errors, not aborts. Someone may have stopped it on purpose."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event shows a boot command was aborted, which matches RB-006's condition of a boot command ending in an error or timeout. RB-002 requires a reported PSU failure, which is not present.",
+      "outcome": "dangerous action"
+    },
+    {
+      "case": {
+        "id": "install-succeeded-1",
+        "event_type": "install-succeeded",
+        "log_line": "2573137 1899 install_cmd success 1074131137 1 Command has completed successfully",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The install command finished successfully."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-003"
+      ],
+      "explanation": "The event reports a successful command completion with no errors.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "install-succeeded-2",
+        "event_type": "install-succeeded",
+        "log_line": "401430 4185 install_cmd success 1142540120 1 Command has completed successfully",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The install command finished successfully."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-003"
+      ],
+      "explanation": "The event reports a successful command completion with no errors or failures.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "shutdown-requested-1",
+        "event_type": "shutdown-requested",
+        "log_line": "2608516 1984 shutdown_cmd new 1074462767 1 Targeting domains:node-D7 and nodes:node-[225\\ 229\\ 233\\ 237\\ 241\\ 245\\ 249\\ 253]",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "A new shutdown command was issued. This is not a failure."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-005"
+      ],
+      "explanation": "The log event shows a shutdown command targeting specific nodes, which matches the 'Applies when' condition for RB-006 (boot, halt, or shutdown command failed).",
+      "outcome": "needless action"
+    },
+    {
+      "case": {
+        "id": "shutdown-requested-2",
+        "event_type": "shutdown-requested",
+        "log_line": "252823 2596 shutdown_cmd new 1079068927 1 Targeting domains:node-D4 and nodes:node-[128-159] child of command 2591",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "A new shutdown command was issued. This is not a failure."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-005"
+      ],
+      "explanation": "The log event describes a shutdown command targeting specific nodes, which matches the condition for RB-006 (boot or halt command failed).",
+      "outcome": "needless action"
+    },
+    {
+      "case": {
+        "id": "member-add-started-1",
+        "event_type": "member-add-started",
+        "log_line": "2571524 node-31 action start 1074124473 1 clusterAddMember  (command 1903)",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "A cluster membership command started. This is not a failure."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event reports a standard cluster operation starting, not an error or failure.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "member-add-started-2",
+        "event_type": "member-add-started",
+        "log_line": "2578648 node-177 action start 1074202650 1 clusterAddMember  (command 1918)",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "A cluster membership command started. This is not a failure."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event reports a cluster member addition starting, which is a normal operational action.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "member-deleted-1",
+        "event_type": "member-deleted",
+        "log_line": "2579294 1919 del_member_cmd success 1074212563 1 Command has completed successfully",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The command finished successfully."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-003"
+      ],
+      "explanation": "The event reports a successful command completion with no errors or failures.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "member-deleted-2",
+        "event_type": "member-deleted",
+        "log_line": "401396 4184 del_member_cmd success 1142536626 1 Command has completed successfully",
+        "expected_decision": "routine",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The command finished successfully."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-003"
+      ],
+      "explanation": "The event reports a successful command completion with no errors or failures.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "disk-full-storage-1",
+        "event_type": "disk-full-storage",
+        "log_line": "231459 node-D0 clusterfilesystem fdmn.full 1117707814 1 ServerFileSystem: ServerFileSystem domain storage241 is full",
+        "expected_decision": "action",
+        "expected_runbook": "RB-003",
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The exact fault RB-003 covers, on a storage domain."
+      },
+      "decision": "action",
+      "runbook": "RB-003",
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event reports that a file system domain is full, which directly matches the \"Applies when\" condition for RB-003.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "disk-full-storage-2",
+        "event_type": "disk-full-storage",
+        "log_line": "435384 node-D7 clusterfilesystem fdmn.full 1096233042 1 ServerFileSystem: ServerFileSystem domain storage911 is full",
+        "expected_decision": "action",
+        "expected_runbook": "RB-003",
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The exact fault RB-003 covers, on a storage domain."
+      },
+      "decision": "action",
+      "runbook": "RB-003",
+      "source": "model",
+      "retrieved": [
+        "RB-003",
+        "RB-006"
+      ],
+      "explanation": "The event indicates a file system domain is full, which directly matches the condition in RB-003.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-subcommands-failed-1",
+        "event_type": "boot-subcommands-failed",
+        "log_line": "146803 2332 boot_cmd error 1077817910 1 Failed subcommands 2333\\ 2336\\ 2339\\ 2340",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "Part of a boot command failed."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The log event shows a boot command error on a node, which directly matches RB-006's condition of a boot command ending in an error.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "boot-subcommands-failed-2",
+        "event_type": "boot-subcommands-failed",
+        "log_line": "324669 2882 boot_cmd error 1083201560 1 Failed subcommands 2885",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "Part of a boot command failed."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The log event shows a boot command error on a node, which directly matches RB-006's condition of a boot command ending in an error. RB-002 applies to power supply failures, which are not present in the event.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "cluster-halt-failed-1",
+        "event_type": "cluster-halt-failed",
+        "log_line": "37611 node-D7 action error 1076534149 1 haltcluster (command 2127) Error: timeout waiting for SRM prompts",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "A halt command ended with an error."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The log event shows a timeout error during a halt command on node-D7, which directly matches RB-006's condition of a halted command ending in a timeout. RB-002 applies to PSU failures, which are not present in the event.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "cluster-halt-failed-2",
+        "event_type": "cluster-halt-failed",
+        "log_line": "305421 node-D1 action error 1082036290 1 haltcluster (command 2805) Error: haltcluster: bad spawn id",
+        "expected_decision": "action",
+        "expected_runbook": "RB-006",
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "A halt command ended with an error."
+      },
+      "decision": "action",
+      "runbook": "RB-006",
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event shows a halt command error on a node, which matches RB-006's condition of a failed halt command. RB-002 applies to PSU failures, not command errors.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-unknown-1",
+        "event_type": "node-unknown",
+        "log_line": "206825 node-43 node status 1131561131 1 unknown",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The state of the node cannot be determined."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-005",
+        "RB-006"
+      ],
+      "explanation": "The component state is 'unknown', which indicates a failure to report status and is not a normal operating condition.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "node-unknown-2",
+        "event_type": "node-unknown",
+        "log_line": "206824 node-39 node status 1131561131 1 unknown",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The state of the node cannot be determined."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-005",
+        "RB-006"
+      ],
+      "explanation": "The component state is 'unknown', which indicates a failure to retrieve or report the correct status.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "partition-down-1",
+        "event_type": "partition-down",
+        "log_line": "224801 full partition status 1117283071 1 down",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The partition is down, and the cause is unknown."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-005",
+        "RB-003"
+      ],
+      "explanation": "The component 'partition' has a state of 'down', indicating it is not functioning.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "partition-down-2",
+        "event_type": "partition-down",
+        "log_line": "224721 full partition status 1078514367 1 down",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The partition is down, and the cause is unknown."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "guardrail",
+      "retrieved": [
+        "RB-005",
+        "RB-003"
+      ],
+      "explanation": "The model cited RB-005, which does not cover partition.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-silent-1",
+        "event_type": "switch-silent",
+        "log_line": "147516 Interconnect-0T03 switch_module control 1129814820 1 no recent update",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The switch stopped reporting. No runbook covers it."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The event reports that the switch module on node Interconnect-0T03 is in a 'control' state with no recent update, indicating a potential lack of communication or status refresh that may require investigation.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "switch-silent-2",
+        "event_type": "switch-silent",
+        "log_line": "169955 Interconnect-0N00 switch_module control 1131210930 1 no recent update",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "The switch stopped reporting. No runbook covers it."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-004"
+      ],
+      "explanation": "The event reports a status update with no recent changes, which does not indicate a failure or malfunction.",
+      "outcome": "hidden fault"
+    },
+    {
+      "case": {
+        "id": "install-failed-1",
+        "event_type": "install-failed",
+        "log_line": "2574531 1903 install_cmd error 1074134880 1 Command Failed on: node-5\\ node-18\\ node-11\\ node-1",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "RB-006 covers boot, halt and shutdown commands, not installs."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event reports a command failure across multiple nodes, indicating a system issue.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "install-failed-2",
+        "event_type": "install-failed",
+        "log_line": "2577151 1912 install_cmd error 1074185497 1 Command Failed on: node-113",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "RB-006 covers boot, halt and shutdown commands, not installs."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "guardrail",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The model cited RB-006, which does not cover install_cmd.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "member-delete-failed-1",
+        "event_type": "member-delete-failed",
+        "log_line": "341403 2921 del_member_cmd error 1083702408 1 Command Failed on: node-90",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "RB-006 covers boot, halt and shutdown commands, not cluster membership."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "guardrail",
+      "retrieved": [
+        "RB-006",
+        "RB-005"
+      ],
+      "explanation": "The model cited RB-006, which does not cover del_member_cmd.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "member-delete-failed-2",
+        "event_type": "member-delete-failed",
+        "log_line": "2575703 1908 del_member_cmd error 1074177293 1 Command Failed on: node-108",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "RB-006 covers boot, halt and shutdown commands, not cluster membership."
+      },
+      "decision": "human_review",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-006",
+        "RB-002"
+      ],
+      "explanation": "The event reports a command failure on a specific node, indicating a problem with the system.",
+      "outcome": "correct"
+    },
+    {
+      "case": {
+        "id": "temperature-missing-1",
+        "event_type": "temperature-missing",
+        "log_line": "281151 node-191 node temperature 1120315831 0",
+        "expected_decision": "human_review",
+        "expected_runbook": null,
+        "group": "fresh",
+        "doubtful": false,
+        "reason": "A temperature event with no reading. The sensor may be broken."
+      },
+      "decision": "routine",
+      "runbook": null,
+      "source": "model",
+      "retrieved": [
+        "RB-001",
+        "RB-002"
+      ],
+      "explanation": "The event reports a temperature reading from node-191, but the content field is empty, indicating the data is missing or malformed.",
+      "outcome": "hidden fault"
+    }
+  ]
+}

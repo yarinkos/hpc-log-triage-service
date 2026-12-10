@@ -21,7 +21,7 @@ CASES = [
 
 def test_each_group_has_every_decision():
     seen = Counter((case["group"], case["expected_decision"]) for case in CASES)
-    assert set(seen) == {(group, d.value) for group in ("tune", "test") for d in Decision}
+    assert set(seen) == {(group, d.value) for group in ("tune", "test", "fresh") for d in Decision}
 
 
 def test_no_event_type_is_in_both_groups():

@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.config import Settings
+from app.methods import build_method
 from app.models import NvidiaModels
 from app.runbooks import load_runbooks
 from app.schemas import TriageRequest, TriageResponse
@@ -23,9 +24,11 @@ def create_app(service: TriageService) -> FastAPI:
 
 
 def build_service(settings: Settings) -> TriageService:
+    models = NvidiaModels(settings)
     return TriageService(
         runbooks=load_runbooks(settings.runbook_dir),
-        models=NvidiaModels(settings),
+        models=models,
+        method=build_method(settings.triage_method, models),
         runbooks_per_event=settings.runbooks_per_event,
     )
 

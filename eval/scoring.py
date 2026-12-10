@@ -14,7 +14,7 @@ class Case(BaseModel):
     log_line: str
     expected_decision: Decision
     expected_runbook: str | None
-    group: Literal["tune", "test"]
+    group: Literal["tune", "test", "fresh"]
     doubtful: bool
     reason: str
 

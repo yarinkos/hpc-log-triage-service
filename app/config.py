@@ -3,6 +3,8 @@ from pathlib import Path
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings
 
+from app.schemas import MethodName
+
 
 class Settings(BaseSettings):
     """Read from environment variables with the same names, in upper case."""
@@ -11,6 +13,7 @@ class Settings(BaseSettings):
     nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
     chat_model: str = "nvidia/nemotron-3.5-lightning-30b-a3b"
     embedding_model: str = "nvidia/nemotron-3.5-embed-1b"
+    triage_method: MethodName = "split"
     model_timeout_s: float = Field(default=15.0, gt=0)
     runbook_dir: Path = Path("runbooks/v1")
     runbooks_per_event: int = Field(default=2, ge=1)

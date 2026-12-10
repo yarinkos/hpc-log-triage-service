@@ -28,10 +28,28 @@ An HTTP service that reads one event from a high-performance computing (HPC) clu
 1. **Parse** the line into node, component, state and content.
 2. **Filter routine events.** A line that matches a known healthy pattern returns `routine` without calling a model.
 3. **Search.** The line is embedded and compared with the runbooks. The two most similar are kept.
-4. **Decide.** Nemotron reads the line and those runbooks, and proposes a decision.
+4. **Decide.** Nemotron reads the line and those runbooks. There are three methods, described below.
 5. **Check.** Code changes the decision to `human_review` if the model cites a runbook that was not retrieved or does not cover the component.
 
 The recommended action is copied from the runbook, not written by the model.
+
+### Decision methods
+
+Set `TRIAGE_METHOD` to choose one. They all go through the same check in step 5.
+
+| Method | What the model answers | Who decides |
+|---|---|---|
+| `model` | Which of the three decisions is right? | The model |
+| `harness` | Is this a fault? Which runbook covers it? Both in one call. | Our code: a fault without a runbook goes to a person |
+| `split` (default) | The same two questions in separate calls. The first call does not see the runbooks. | Our code: also, if the two answers disagree, a person decides |
+
+`split` is the default because it did best on the labeled cases. It hid 2 faults, compared with 13 for `model` and 11 for `harness`, at the cost of one more model call per event. This is from a single run of each method, and the results vary slightly between runs. See the [full comparison](eval/results/v1-methods.md).
+
+To see what each method says about one line:
+
+```bash
+.venv/bin/python -m scripts.try_methods "2 node-7 node psu 1072762668 1 psu failure"
+```
 
 ## Assumptions
 
@@ -57,6 +75,15 @@ curl -s localhost:8080/triage -H 'Content-Type: application/json' \
   -d '{"log_line": "2555797 node-D7 clusterfilesystem fdmn.full 1072762668 1 ServerFileSystem: ServerFileSystem domain storage1241 is full"}'
 ```
 
+## Evaluate
+
+These commands call the hosted models, so they need the API key.
+
+```bash
+.venv/bin/python -m eval.run_eval --runbooks runbooks/v1
+.venv/bin/python -m eval.compare_methods --runbooks runbooks/v1
+```
+
 ## Verify
 
 The tests use a fake model, so they need no API key.
@@ -64,5 +91,5 @@ The tests use a fake model, so they need no API key.
 ```bash
 .venv/bin/pytest
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
-.venv/bin/mypy app scripts
+.venv/bin/mypy app scripts eval
 ```
