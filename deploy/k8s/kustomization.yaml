@@ -1,0 +1,26 @@
+# Combines the files in this folder: kubectl apply -k deploy/k8s
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hpc-triage
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/name: hpc-log-triage
+images:
+  - name: hpc-log-triage
+    newName: ghcr.io/yarinkos/hpc-log-triage-service
+    newTag: 0.1.0
+configMapGenerator:
+  # The generated name includes a hash of the contents, so changing a setting here restarts
+  # the pods. The API key is not a setting. See secret.example.yaml.
+  - name: hpc-log-triage
+    literals:
+      - TRIAGE_METHOD=split
+      - RUNBOOK_DIR=runbooks/v1
+      - CHAT_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b
+      - MODEL_TIMEOUT_S=15
+      - SHUTDOWN_TIMEOUT_S=30

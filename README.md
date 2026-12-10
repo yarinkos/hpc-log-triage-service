@@ -181,6 +181,21 @@ After changing a dependency in `pyproject.toml`, update the lock file:
 .venv/bin/uv pip compile pyproject.toml --universal --python-version 3.12 --generate-hashes -o requirements.lock
 ```
 
+## Run in Kubernetes
+
+The files are in [deploy/k8s](deploy/k8s). They expect the image at `ghcr.io/yarinkos/hpc-log-triage-service:0.1.0`, which is not published yet.
+
+```bash
+kubectl apply -f deploy/k8s/namespace.yaml
+kubectl -n hpc-triage create secret generic nvidia-api --from-literal=NVIDIA_API_KEY="$NVIDIA_API_KEY"
+kubectl apply -k deploy/k8s
+```
+
+- **Health probes:** a startup and a liveness probe call `/healthz`, and a readiness probe calls `/readyz`.
+- **Graceful shutdown:** a pod keeps serving for 5 seconds while traffic moves away, then gets 30 seconds to finish open requests.
+- **Least privilege:** pods run as non-root with a read-only file system, no Linux capabilities and no Kubernetes credentials.
+- **Network:** only namespaces labeled `hpc-triage-client=true` can call the service. The service itself can only look up names and make HTTPS calls to public addresses. A standard NetworkPolicy cannot limit it to the NVIDIA host by name.
+
 ## Verify
 
 The tests use a fake model, so they need no API key.

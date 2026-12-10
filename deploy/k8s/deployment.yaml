@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hpc-log-triage
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate:
+      # Start a new pod before stopping an old one, so that an update causes no downtime.
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: hpc-log-triage
+  template:
+    metadata:
+      labels:
+        app: hpc-log-triage
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      # The service never calls the Kubernetes API, so it gets no credentials for it.
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # Must be longer than the preStop sleep plus SHUTDOWN_TIMEOUT_S.
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: triage
+          image: hpc-log-triage
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: hpc-log-triage
+          env:
+            - name: NVIDIA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nvidia-api
+                  key: NVIDIA_API_KEY
+          # Measured: 70 MiB of memory under light load, and 2 seconds to start on half a CPU.
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          # Waits up to 30 seconds for the service to start.
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 1
+            failureThreshold: 30
+          # Restarts the container if the process hangs.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          # Sends no traffic to the pod until it is configured.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          lifecycle:
+            preStop:
+              # Keep serving while Kubernetes stops routing new requests to this pod.
+              exec:
+                command: ["sleep", "5"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
