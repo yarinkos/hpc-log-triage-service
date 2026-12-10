@@ -21,7 +21,7 @@ An HTTP service that reads one event from a high-performance computing (HPC) clu
 | 7 | Kubernetes manifests validate, with probes, limits, graceful shutdown and a NetworkPolicy | Open | |
 | 8 | CI runs lint, type checks, tests, image build, manifest validation and security scans | Open | |
 | 9 | No secrets in the repository or the image | Open | |
-| 10 | The three README questions are answered | Open | |
+| 10 | The main design and operations questions are answered | Open | |
 
 ## How it works
 
@@ -53,7 +53,7 @@ To see what each method says about one line:
 
 ## Assumptions
 
-- The assignment mentions a packet with labeled cases, runbooks and a runbook update. It was not included, and the interviewer confirmed there are no other files. The runbooks here are examples written for this exercise.
+- The dataset comes without runbooks, so the runbooks and the runbook update here are examples written for this project.
 - The dataset has no severity labels, so the labeled cases are our own. [data/LABELING.md](data/LABELING.md) explains the rules and their limits.
 - The `flag` column in the log is undocumented and is not used.
 
