@@ -1,0 +1,57 @@
+from enum import StrEnum
+
+from pydantic import BaseModel, Field
+
+
+class Decision(StrEnum):
+    ROUTINE = "routine"
+    ACTION = "action"
+    HUMAN_REVIEW = "human_review"
+
+
+class Source(StrEnum):
+    """Which step of the pipeline made the final decision."""
+
+    RULE = "rule"
+    MODEL = "model"
+    GUARDRAIL = "guardrail"
+    FALLBACK = "fallback"
+
+
+class LogEvent(BaseModel):
+    node: str
+    component: str
+    state: str
+    content: str
+
+    def as_text(self) -> str:
+        return f"{self.component} {self.state} {self.content}".strip()
+
+
+class ModelAnswer(BaseModel):
+    """What the model proposes. Guardrails decide whether to accept it."""
+
+    decision: Decision
+    runbook_id: str | None
+    explanation: str = Field(min_length=1)
+
+
+class Citation(BaseModel):
+    id: str
+    version: int
+    title: str
+    score: float = Field(description="Similarity between the log line and the runbook")
+
+
+class TriageRequest(BaseModel):
+    log_line: str = Field(min_length=1, max_length=4000)
+
+
+class TriageResponse(BaseModel):
+    trace_id: str
+    decision: Decision
+    explanation: str
+    runbook: Citation | None = None
+    recommended_action: str | None = None
+    source: Source
+    retrieved: list[Citation] = []

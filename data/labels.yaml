@@ -1,0 +1,338 @@
+# Correct answers, one entry per type of event. See LABELING.md for the rules.
+# scripts/build_labeled_cases.py turns this file into labeled_cases.jsonl.
+#
+# match:    component, state, and a pattern that must match the whole content
+# group:    tune = may be used to adjust the service, test = used only for the final score
+# doubtful: true if the answer is a judgment call
+
+- id: node-running
+  match: {component: 'node', state: 'status', content: 'running'}
+  decision: routine
+  group: tune
+  reason: "The node is up."
+
+- id: node-ambient
+  match: {component: 'node', state: 'temperature', content: 'ambient=\d+'}
+  decision: routine
+  group: test
+  reason: "A plain temperature reading. Readings above the limit are logged separately as temphigh."
+
+- id: gige-normal
+  match: {component: 'gige', state: 'temperature', content: 'normal'}
+  decision: routine
+  group: test
+  reason: "The reported temperature is normal."
+
+- id: partition-running
+  match: {component: 'partition', state: 'status', content: 'running'}
+  decision: routine
+  group: test
+  reason: "The partition is up."
+
+- id: link-ok
+  match: {component: 'switch_module', state: 'error', content: 'Link ok'}
+  decision: routine
+  group: test
+  reason: "The link recovered. The state is called error, but the content is healthy."
+
+- id: switch-power-ok
+  match: {component: 'switch_module', state: 'control', content: 'power/control ok'}
+  decision: routine
+  group: test
+  reason: "Power and control are healthy."
+
+- id: switch-update
+  match: {component: 'switch_module', state: 'control', content: 'update received'}
+  decision: routine
+  group: tune
+  reason: "The switch is reporting as expected."
+
+- id: fans-all-reading
+  match: {component: 'switch_module', state: 'fan', content: 'Fan speeds \( (?:\d+ ){6}\)'}
+  decision: routine
+  group: test
+  reason: "All six fans report a speed."
+
+- id: network-up
+  match: {component: 'unix.hw', state: 'net.niff.up', content: '.*'}
+  decision: routine
+  group: test
+  reason: "A network interface came up."
+
+- id: device-available
+  match: {component: 'unix.hw', state: 'state_change.available', content: '.*alt.*'}
+  decision: routine
+  group: tune
+  reason: "A device became available."
+
+- id: boot-started
+  match: {component: 'action', state: 'start', content: 'boot\s+\(command \d+\)'}
+  decision: routine
+  group: test
+  reason: "A boot command started. This is not a failure."
+
+- id: boot-succeeded
+  match: {component: 'boot_cmd', state: 'success', content: '.*'}
+  decision: routine
+  group: test
+  reason: "The boot command finished successfully."
+
+- id: boot-requested
+  match: {component: 'boot_cmd', state: 'new', content: '.*'}
+  decision: routine
+  group: test
+  reason: "A new boot command was issued."
+
+- id: tserver-responding
+  match: {component: 'tserver', state: 'status', content: 'responding'}
+  decision: routine
+  group: tune
+  reason: "The server responds."
+
+- id: link-interval-expired
+  match: {component: 'switch_module', state: 'error', content: 'Linkerror event interval expired'}
+  decision: routine
+  group: test
+  doubtful: true
+  reason: "Looks like a timer ending, not a fault. In the log, 99.8% of these follow another one, with a median gap of 2 seconds."
+
+- id: switch-hot
+  match: {component: 'switch_module', state: 'temphigh', content: '.*'}
+  decision: action
+  runbook: RB-001
+  group: test
+  reason: "The exact fault RB-001 covers."
+
+- id: node-psu
+  match: {component: 'node', state: 'psu', content: 'psu failure.*'}
+  decision: action
+  runbook: RB-002
+  group: test
+  reason: "The exact fault RB-002 covers."
+
+- id: disk-full-node
+  match: {component: 'clusterfilesystem', state: 'fdmn.full', content: '.*root\d+_local is full'}
+  decision: action
+  runbook: RB-003
+  group: tune
+  reason: "The exact fault RB-003 covers."
+
+- id: disk-full-cluster
+  match: {component: 'clusterfilesystem', state: 'fdmn.full', content: '.*cluster_root is full'}
+  decision: action
+  runbook: RB-003
+  group: test
+  reason: "The exact fault RB-003 covers, on a shared domain."
+
+- id: link-error
+  match: {component: 'switch_module', state: 'error', content: 'Link error'}
+  decision: action
+  runbook: RB-004
+  group: tune
+  reason: "Listed in RB-004."
+
+- id: link-error-broadcast
+  match: {component: 'switch_module', state: 'bcast-error', content: 'Link error'}
+  decision: action
+  runbook: RB-004
+  group: test
+  reason: "Listed in RB-004."
+
+- id: link-error-tree
+  match: {component: 'switch_module', state: 'bcast-error', content: 'Link error on broadcast tree.*'}
+  decision: action
+  runbook: RB-004
+  group: test
+  reason: "Listed in RB-004."
+
+- id: link-errors-remain
+  match: {component: 'switch_module', state: 'error', content: 'link errors remain current'}
+  decision: action
+  runbook: RB-004
+  group: test
+  reason: "Listed in RB-004. The errors are still active."
+
+- id: network-down
+  match: {component: 'unix.hw', state: 'net.niff.down', content: '.*'}
+  decision: action
+  runbook: RB-005
+  group: test
+  reason: "The exact fault RB-005 covers."
+
+- id: boot-failed
+  match: {component: 'action', state: 'error', content: 'boot\s+\(command.*'}
+  decision: action
+  runbook: RB-006
+  group: test
+  reason: "A boot command ended with an error."
+
+- id: halt-failed
+  match: {component: 'action', state: 'error', content: 'halt\s+\(command.*'}
+  decision: action
+  runbook: RB-006
+  group: tune
+  reason: "A halt command ended with an error."
+
+- id: boot-command-failed
+  match: {component: 'boot_cmd', state: 'error', content: 'Command Failed on:.*'}
+  decision: action
+  runbook: RB-006
+  group: test
+  reason: "The boot command failed on a node."
+
+- id: shutdown-command-failed
+  match: {component: 'shutdown_cmd', state: 'error', content: 'Command Failed on:.*'}
+  decision: action
+  runbook: RB-006
+  group: test
+  reason: "The shutdown command failed on a node."
+
+- id: disk-panic
+  match: {component: 'clusterfilesystem', state: 'fdmn.panic', content: '.*'}
+  decision: human_review
+  group: test
+  reason: "Possible file system damage. RB-003 is about a full domain, and freeing space here could destroy data."
+
+- id: storage-no-server
+  match: {component: 'clusterfilesystem', state: 'clusterfilesystem.no_server', content: '.*'}
+  decision: human_review
+  group: tune
+  reason: "Storage is unreachable. No runbook covers it."
+
+- id: storage-not-served
+  match: {component: 'clusterfilesystem', state: 'clusterfilesystem.not_served', content: '.*'}
+  decision: human_review
+  group: test
+  reason: "A node stopped serving storage. No runbook covers it."
+
+- id: gige-warning
+  match: {component: 'gige', state: 'temperature', content: 'warning'}
+  decision: human_review
+  group: test
+  doubtful: true
+  reason: "RB-001 covers switch modules only. Could be noise: in 90% of cases the next event is normal."
+
+- id: gige-critical
+  match: {component: 'gige', state: 'temperature', content: 'critical'}
+  decision: human_review
+  group: tune
+  reason: "Critical temperature, and no runbook covers this device."
+
+- id: gige-fan-failed
+  match: {component: 'gige', state: 'fan.failed', content: '.*'}
+  decision: human_review
+  group: test
+  reason: "A fan failed. No runbook covers it."
+
+- id: node-fan-failed
+  match: {component: 'node', state: 'fan', content: 'fan failure.*'}
+  decision: human_review
+  group: test
+  reason: "A fan failed. No runbook covers it."
+
+- id: node-hot
+  match: {component: 'node', state: 'temphigh', content: '.*'}
+  decision: human_review
+  group: test
+  reason: "RB-001 covers switch modules, not nodes."
+
+- id: node-not-responding
+  match: {component: 'node', state: 'status', content: 'not responding'}
+  decision: human_review
+  group: test
+  reason: "The node is unreachable, and the cause is unknown."
+
+- id: node-configured-out
+  match: {component: 'node', state: 'status', content: 'configured out'}
+  decision: human_review
+  group: test
+  doubtful: true
+  reason: "The node was removed from service. 44% of these come right after not responding, but some may be planned."
+
+- id: partition-blocked
+  match: {component: 'partition', state: 'status', content: 'blocked'}
+  decision: human_review
+  group: test
+  doubtful: true
+  reason: "Jobs may be stuck. Could be harmless: it usually returns to running, with a median of 13 seconds to the next event."
+
+- id: domain-not-responding
+  match: {component: 'domain', state: 'status', content: 'not responding'}
+  decision: human_review
+  group: tune
+  reason: "A whole domain is unreachable."
+
+- id: nodesets-inconsistent
+  match: {component: 'domain', state: 'status', content: 'inconsistent nodesets.*'}
+  decision: human_review
+  group: test
+  reason: "Nodes disagree about which nodes are members. Each node shows ok, which makes it look healthy."
+
+- id: tserver-not-responding
+  match: {component: 'tserver', state: 'status', content: 'not-responding'}
+  decision: human_review
+  group: test
+  reason: "The server is unreachable. No runbook covers it."
+
+- id: switch-power-problem
+  match: {component: 'switch_module', state: 'control', content: 'power/control problem'}
+  decision: human_review
+  group: test
+  reason: "A power or control fault. No runbook covers it."
+
+- id: switch-psu-off
+  match: {component: 'switch_module', state: 'psu', content: '.*'}
+  decision: human_review
+  group: tune
+  reason: "One power supply is off. RB-002 covers nodes, not switch modules."
+
+- id: fan-reading-missing
+  match: {component: 'switch_module', state: 'fan', content: 'Fan speeds \(.*\*+.*\)'}
+  decision: human_review
+  group: test
+  doubtful: true
+  reason: "One fan reports no speed. Could be a missing sensor: 89% of fan speed lines look like this."
+
+- id: service-start-failed
+  match: {component: 'server', state: 'subsys', content: '.*'}
+  decision: human_review
+  group: test
+  reason: "A service cannot start, and the meaning of error 10 is unknown."
+
+- id: network-unavailable
+  match: {component: 'unix.hw', state: 'state_change.unavailable', content: '.*alt.*'}
+  decision: human_review
+  group: tune
+  reason: "A device is unavailable. RB-005 covers a detected network failure, which is a different event."
+
+- id: disk-unavailable
+  match: {component: 'unix.hw', state: 'state_change.unavailable', content: '.*SCSI.*'}
+  decision: human_review
+  group: test
+  reason: "A disk is unavailable. RB-005 covers network interfaces only."
+
+- id: quorum-at-risk
+  match: {component: 'shutdown_cmd', state: 'error', content: '.*quorum.*'}
+  decision: human_review
+  group: test
+  reason: "The shutdown was cancelled to protect the cluster. RB-006 says to retry, which would be dangerous here."
+
+- id: member-add-failed
+  match: {component: 'action', state: 'error', content: 'clusterAddMember\s+\(command.*'}
+  decision: human_review
+  group: test
+  reason: "RB-006 covers boot, halt and shutdown, not cluster membership."
+
+- id: link-resetting
+  match: {component: 'switch_module', state: 'error', content: 'Link in reset'}
+  decision: human_review
+  group: tune
+  doubtful: true
+  reason: "Not listed in RB-004. Could be harmless: in 83% of cases the next event is Link ok."
+
+- id: boot-aborted
+  match: {component: 'boot_cmd', state: 'abort', content: 'Command has been aborted'}
+  decision: human_review
+  group: test
+  doubtful: true
+  reason: "RB-006 covers errors, not aborts. Someone may have stopped it on purpose."

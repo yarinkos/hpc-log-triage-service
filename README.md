@@ -1,0 +1,68 @@
+# HPC Log Triage Service
+
+An HTTP service that reads one event from a high-performance computing (HPC) cluster log and tells the on-call engineer what to do with it. Every event gets one of three decisions:
+
+| Decision | Meaning |
+|---|---|
+| `routine` | Normal activity. Nothing to do. |
+| `action` | A known fault with a runbook. The response cites the runbook. |
+| `human_review` | No runbook clearly applies, or the service is unsure. |
+
+## Definition of Done
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | `POST /triage` returns one of the three decisions with an explanation | Met | `tests/test_triage.py`, `tests/test_http.py` |
+| 2 | Every `action` cites a runbook ID and version, enforced in code | Met | `tests/test_triage.py` (missing, made-up and mismatched runbooks) |
+| 3 | If the model is unavailable or returns a bad answer, the decision is `human_review` | Met | `tests/test_triage.py`, `tests/test_models.py` |
+| 4 | Labeled cases are scored before and after a runbook update, with a release gate | Open | |
+| 5 | Each decision can be traced, and metrics show service health | Open | |
+| 6 | The Docker image runs as non-root and takes its configuration at run time | Open | |
+| 7 | Kubernetes manifests validate, with probes, limits, graceful shutdown and a NetworkPolicy | Open | |
+| 8 | CI runs lint, type checks, tests, image build, manifest validation and security scans | Open | |
+| 9 | No secrets in the repository or the image | Open | |
+| 10 | The three README questions are answered | Open | |
+
+## How it works
+
+1. **Parse** the line into node, component, state and content.
+2. **Filter routine events.** A line that matches a known healthy pattern returns `routine` without calling a model.
+3. **Search.** The line is embedded and compared with the runbooks. The two most similar are kept.
+4. **Decide.** Nemotron reads the line and those runbooks, and proposes a decision.
+5. **Check.** Code changes the decision to `human_review` if the model cites a runbook that was not retrieved or does not cover the component.
+
+The recommended action is copied from the runbook, not written by the model.
+
+## Assumptions
+
+- The assignment mentions a packet with labeled cases, runbooks and a runbook update. It was not included, and the interviewer confirmed there are no other files. The runbooks here are examples written for this exercise.
+- The dataset has no severity labels, so the labeled cases are our own. [data/LABELING.md](data/LABELING.md) explains the rules and their limits.
+- The `flag` column in the log is undocumented and is not used.
+
+## Run locally
+
+Requires Python 3.12 and an API key from [build.nvidia.com](https://build.nvidia.com/).
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+export NVIDIA_API_KEY=...
+.venv/bin/uvicorn app.main:production_app --factory --port 8080
+```
+
+Send an event:
+
+```bash
+curl -s localhost:8080/triage -H 'Content-Type: application/json' \
+  -d '{"log_line": "2555797 node-D7 clusterfilesystem fdmn.full 1072762668 1 ServerFileSystem: ServerFileSystem domain storage1241 is full"}'
+```
+
+## Verify
+
+The tests use a fake model, so they need no API key.
+
+```bash
+.venv/bin/pytest
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+.venv/bin/mypy app scripts
+```

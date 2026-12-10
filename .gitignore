@@ -1,0 +1,27 @@
+# Local reference material (assignment brief, dataset, planning notes)
+/local/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+nvidia_account_*
+
+# Python
+__pycache__/
+*.egg-info/
+build/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editor and OS
+.idea/
+.vscode/
+.DS_Store
