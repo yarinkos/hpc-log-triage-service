@@ -11,6 +11,8 @@ class Run(BaseModel):
     chat_model: str
     embedding_model: str
     results: list[Result]
+    # What was evaluated, so that the release gate can tell when the results are out of date.
+    fingerprint: str = ""
 
 
 def to_markdown(run: Run) -> str:

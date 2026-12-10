@@ -4,6 +4,7 @@ Usage: python -m eval.run_eval --runbooks runbooks/v1 --method model
 """
 
 import argparse
+import hashlib
 import logging
 import sys
 from pathlib import Path
@@ -24,6 +25,15 @@ def load_cases(path: Path) -> list[Case]:
     return [Case.model_validate_json(line) for line in lines]
 
 
+def fingerprint(runbooks: Path) -> str:
+    """Changes whenever the runbooks or the labeled cases change."""
+    digest = hashlib.sha256(CASES.read_bytes())
+    for path in sorted(runbooks.glob("*.md")):
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
 def run_cases(runbooks: Path, method: MethodName) -> Run:
     logging.disable(logging.CRITICAL)  # model failures are counted in the report instead
     settings = Settings(runbook_dir=runbooks, triage_method=method)
@@ -42,6 +52,7 @@ def run_cases(runbooks: Path, method: MethodName) -> Run:
         chat_model=settings.chat_model,
         embedding_model=settings.embedding_model,
         results=results,
+        fingerprint=fingerprint(runbooks),
     )
 
 

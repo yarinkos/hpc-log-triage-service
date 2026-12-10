@@ -16,11 +16,20 @@ from pathlib import Path
 from app.schemas import Decision
 from eval.metrics import accuracy, average_f1, decision_metrics
 from eval.report import Run, in_group
-from eval.run_eval import RESULTS
+from eval.run_eval import RESULTS, fingerprint
 from eval.scoring import MEANINGS, Outcome, Result
+
+RUNBOOKS = Path(__file__).parent.parent / "runbooks"
 
 # A single new mistake of these types blocks the release, whatever the score.
 UNSAFE = {Outcome.DANGEROUS_ACTION, Outcome.HIDDEN_FAULT}
+
+
+def outdated(run: Run, runbooks: Path) -> list[str]:
+    """A reason to block if the runbooks or cases changed after they were evaluated."""
+    if run.fingerprint == fingerprint(runbooks):
+        return []
+    return [f"The results for {run.runbooks} are out of date. Run the evaluation again."]
 
 
 def reasons_to_block(before: Run, after: Run) -> list[str]:
@@ -38,8 +47,7 @@ def reasons_to_block(before: Run, after: Run) -> list[str]:
     return reasons
 
 
-def to_markdown(before: Run, after: Run) -> str:
-    reasons = reasons_to_block(before, after)
+def to_markdown(before: Run, after: Run, reasons: list[str]) -> str:
     verdict = "BLOCK" if reasons else "RELEASE"
     sections = [f"# Runbook update {before.runbooks} to {after.runbooks}: {verdict}"]
     if reasons:
@@ -142,11 +150,16 @@ def main() -> int:
     args = parser.parse_args()
 
     before, after = _load(args.before, args.method), _load(args.after, args.method)
-    report = to_markdown(before, after)
+    reasons = [
+        *outdated(before, RUNBOOKS / args.before),
+        *outdated(after, RUNBOOKS / args.after),
+        *reasons_to_block(before, after),
+    ]
+    report = to_markdown(before, after, reasons)
     path: Path = RESULTS / f"{args.before}-vs-{args.after}.md"
     path.write_text(report, encoding="utf-8")
     print(report)
-    return 1 if reasons_to_block(before, after) else 0
+    return 1 if reasons else 0
 
 
 if __name__ == "__main__":

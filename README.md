@@ -196,6 +196,38 @@ kubectl apply -k deploy/k8s
 - **Least privilege:** pods run as non-root with a read-only file system, no Linux capabilities and no Kubernetes credentials.
 - **Network:** only namespaces labeled `hpc-triage-client=true` can call the service. The service itself can only look up names and make HTTPS calls to public addresses. A standard NetworkPolicy cannot limit it to the NVIDIA host by name.
 
+## CI and releases
+
+Three workflows in [.github/workflows](.github/workflows):
+
+| Workflow | When it runs | What it does |
+|---|---|---|
+| `ci.yml` | Every pull request, and every push to `main` | The checks below |
+| `release.yml` | When a version tag such as `v0.1.0` is pushed | Runs CI, publishes the image to `ghcr.io`, and creates a GitHub release |
+| `evaluate.yml` | By hand | Runs the labeled cases through the real model. Needs an `NVIDIA_API_KEY` repository secret. |
+
+CI does not call the model, so it needs no API key. It checks:
+
+| What | Tool |
+|---|---|
+| Lint, types, unit and HTTP tests | ruff, mypy, pytest |
+| **Secrets** in the code and its whole history | gitleaks |
+| **Secrets** in the image | Trivy |
+| **Image vulnerabilities**, high or critical, that have a fix | Trivy |
+| **Image size**, at most 300 MB | `docker image inspect` |
+| The image runs as non-root and shuts down cleanly | Docker |
+| Insecure code and vulnerable dependencies | bandit, pip-audit |
+| Kubernetes manifests | kubeconform, Trivy |
+| The runbooks set in Kubernetes passed the release gate | `eval.release_gate` |
+
+To run the basic checks before each commit:
+
+```bash
+.venv/bin/pre-commit install
+```
+
+To release a version, set it in `pyproject.toml` and `deploy/k8s/kustomization.yaml`, merge, and push a matching tag.
+
 ## Verify
 
 The tests use a fake model, so they need no API key.
