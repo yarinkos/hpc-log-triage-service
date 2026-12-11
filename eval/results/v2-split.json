@@ -2626,5 +2626,6 @@
       "explanation": "The event reports a temperature reading from node-191, but the content field is empty, indicating a missing or malformed data payload.",
       "outcome": "hidden fault"
     }
-  ]
+  ],
+  "fingerprint": "e3cd02b78c638b15468c5a53cb5283ebac99d36b474c58ef50777987cba31f86"
 }

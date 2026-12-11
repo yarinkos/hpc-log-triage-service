@@ -20,10 +20,10 @@ An HTTP service that reads one event from a high-performance computing (HPC) clu
 | 4 | Labeled cases are scored before and after a runbook update, with a release gate | Met | [eval/results/v1-vs-v2.md](eval/results/v1-vs-v2.md), `tests/test_release_gate.py` |
 | 5 | Each decision can be traced, and metrics show service health | Met | `tests/test_logs.py`, `tests/test_http.py` |
 | 6 | The Docker image runs as non-root and takes its configuration at run time | Met | [Run in Docker](#run-in-docker), `tests/test_config.py` |
-| 7 | Kubernetes manifests validate, with probes, limits, graceful shutdown and a NetworkPolicy | Open | |
-| 8 | CI runs lint, type checks, tests, image build, manifest validation and security scans | Open | |
-| 9 | No secrets in the repository or the image | Open | |
-| 10 | The main design and operations questions are answered | Open | |
+| 7 | Kubernetes manifests validate, with probes, limits, graceful shutdown and a NetworkPolicy | Met | [deploy/k8s](deploy/k8s), and the "Kubernetes manifests" job in CI |
+| 8 | CI runs lint, type checks, tests, image build, manifest validation and security scans | Met | [CI runs](https://github.com/yarinkos/hpc-log-triage-service/actions/workflows/ci.yml) |
+| 9 | No secrets in the repository or the image | Met | gitleaks and Trivy in CI |
+| 10 | The main design and operations questions are answered | Met | [Design choice](#which-design-choice-mattered-most-and-what-was-the-trade-off), [runbook update](#would-you-release-the-runbook-update), [worse advice](#the-api-is-healthy-but-operators-report-worse-advice-what-first) |
 
 ## How it works
 
@@ -52,6 +52,25 @@ To see what each method says about one line:
 ```bash
 .venv/bin/python -m scripts.try_methods "2 node-7 node psu 1072762668 1 psu failure"
 ```
+
+## Which design choice mattered most, and what was the trade-off?
+
+**The model answers questions, and our code makes the decision.** The model is asked two separate questions: is this a fault, and which runbook covers it? If it sees a fault but no matching runbook, our code always sends the event to a person.
+
+At first the model chose the decision itself. It often confused "no runbook matches" with "nothing is wrong", and called real faults `routine`, so nobody would have looked at them. Asking both questions in one call barely helped. Asking about the fault first, without showing the runbooks, fixed most of it:
+
+| Out of 102 test and fresh cases | `model` | `harness` | `split` |
+|---|---|---|---|
+| Correct | 81 | 81 | 89 |
+| Faults hidden as `routine` | 13 | 11 | 2 |
+| Events sent to a person for no reason | 1 | 1 | 3 |
+
+What we gave up:
+
+- **More calls.** Each event that reaches the model needs two chat calls instead of one, so the service reaches the NVIDIA request limit sooner. Twelve requests at once were enough to have some refused, and those events went to a person.
+- **A little more work for engineers,** because more events go to a person for no reason. A hidden fault costs more than an extra look.
+
+These numbers come from one run of each method, and `split` was designed after seeing mistakes in these cases, so its lead on new events may be smaller.
 
 ## Assumptions
 
@@ -180,6 +199,53 @@ After changing a dependency in `pyproject.toml`, update the lock file:
 ```bash
 .venv/bin/uv pip compile pyproject.toml --universal --python-version 3.12 --generate-hashes -o requirements.lock
 ```
+
+## Run in Kubernetes
+
+The files are in [deploy/k8s](deploy/k8s). They expect the image at `ghcr.io/yarinkos/hpc-log-triage-service:0.1.0`, which is not published yet.
+
+```bash
+kubectl apply -f deploy/k8s/namespace.yaml
+kubectl -n hpc-triage create secret generic nvidia-api --from-literal=NVIDIA_API_KEY="$NVIDIA_API_KEY"
+kubectl apply -k deploy/k8s
+```
+
+- **Health probes:** a startup and a liveness probe call `/healthz`, and a readiness probe calls `/readyz`.
+- **Graceful shutdown:** a pod keeps serving for 5 seconds while traffic moves away, then gets 30 seconds to finish open requests.
+- **Least privilege:** pods run as non-root with a read-only file system, no Linux capabilities and no Kubernetes credentials.
+- **Network:** only namespaces labeled `hpc-triage-client=true` can call the service. The service itself can only look up names and make HTTPS calls to public addresses. A standard NetworkPolicy cannot limit it to the NVIDIA host by name.
+
+## CI and releases
+
+Three workflows in [.github/workflows](.github/workflows):
+
+| Workflow | When it runs | What it does |
+|---|---|---|
+| `ci.yml` | Every pull request, and every push to `main` | The checks below |
+| `release.yml` | When a version tag such as `v0.1.0` is pushed | Runs CI, publishes the image to `ghcr.io`, and creates a GitHub release |
+| `evaluate.yml` | By hand | Runs the labeled cases through the real model. Needs an `NVIDIA_API_KEY` repository secret. |
+
+CI does not call the model, so it needs no API key. It checks:
+
+| What | Tool |
+|---|---|
+| Lint, types, unit and HTTP tests | ruff, mypy, pytest |
+| **Secrets** in the code and its whole history | gitleaks |
+| **Secrets** in the image | Trivy |
+| **Image vulnerabilities**, high or critical, that have a fix | Trivy. The full report is in the run summary and in the Security tab. |
+| **Image size**, at most 300 MB | `docker image inspect` |
+| The image runs as non-root and shuts down cleanly | Docker |
+| Insecure code and vulnerable dependencies | bandit, pip-audit |
+| Kubernetes manifests | kubeconform, Trivy |
+| The runbooks set in Kubernetes passed the release gate | `eval.release_gate` |
+
+To run the basic checks before each commit:
+
+```bash
+.venv/bin/pre-commit install
+```
+
+To release a version, set it in `pyproject.toml` and `deploy/k8s/kustomization.yaml`, merge, and push a matching tag.
 
 ## Verify
 

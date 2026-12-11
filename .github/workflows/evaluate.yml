@@ -1,0 +1,44 @@
+name: Evaluate runbooks
+
+# Runs the labeled cases through the real model. Start it by hand, because it needs the NVIDIA
+# API key and uses up the request quota. Commit the results it uploads to update the gate.
+on:
+  workflow_dispatch:
+    inputs:
+      runbooks:
+        description: Runbooks to evaluate
+        type: choice
+        options: [v1, v2]
+        default: v1
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    name: Evaluate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RUNBOOKS: ${{ inputs.runbooks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install --require-hashes -r requirements.lock
+      - name: Evaluate
+        run: |
+          rm -f "eval/results/$RUNBOOKS-split".* # never report old results as new
+          python -m eval.run_eval --runbooks "runbooks/$RUNBOOKS"
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      - name: Show the report
+        if: always()
+        run: cat "eval/results/$RUNBOOKS-split.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-${{ inputs.runbooks }}
+          path: eval/results/${{ inputs.runbooks }}-split.*
