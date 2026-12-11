@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     embedding_model: str = "nvidia/nemotron-3.5-embed-1b"
     triage_method: MethodName = "split"
     model_timeout_s: float = Field(default=15.0, gt=0)
-    runbook_dir: Path = Path("runbooks/v1")
+    runbook_dir: Path = Path("runbooks/v2")
     runbooks_per_event: int = Field(default=2, ge=1)
 
     # Optional. If set, events that need a person are also sent to this Amazon SQS queue.
