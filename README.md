@@ -1,7 +1,5 @@
 # HPC Log Triage Service
 
-> **WIP:** this project is a work in progress.
-
 An HTTP service that reads one event from a high-performance computing (HPC) cluster log and tells the on-call engineer what to do with it. Every event gets one of three decisions:
 
 | Decision | Meaning |
