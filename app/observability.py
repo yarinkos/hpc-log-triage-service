@@ -48,6 +48,12 @@ class Metrics:
             ["call", "error"],
             registry=self.registry,
         )
+        self.review_queue_messages = Counter(
+            "review_queue_messages",
+            "Events sent to the human review queue, if it is on",
+            ["result"],
+            registry=self.registry,
+        )
         self.info = Gauge(
             "triage_info",
             "What is running. Always 1.",

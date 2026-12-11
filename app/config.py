@@ -21,3 +21,7 @@ class Settings(BaseSettings):
     model_timeout_s: float = Field(default=15.0, gt=0)
     runbook_dir: Path = Path("runbooks/v1")
     runbooks_per_event: int = Field(default=2, ge=1)
+
+    # Optional. If set, events that need a person are also sent to this Amazon SQS queue.
+    human_review_queue_url: str = ""
+    aws_region: str = "us-east-1"

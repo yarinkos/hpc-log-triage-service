@@ -5,6 +5,7 @@ from app.methods import Method
 from app.models import Models
 from app.observability import Recorder
 from app.parser import parse_line
+from app.review_queue import ReviewQueue
 from app.routine import is_routine
 from app.runbooks import Runbook
 from app.schemas import Decision, LogEvent, Proposal, Source, TriageResponse
@@ -21,7 +22,9 @@ class TriageService:
         method: Method,
         recorder: Recorder,
         runbooks_per_event: int,
+        review_queue: ReviewQueue | None = None,
     ) -> None:
+        self._review_queue = review_queue
         self._recorder = recorder
         self._method = method
         self._search = RunbookSearch(runbooks, models)
@@ -32,6 +35,8 @@ class TriageService:
         response, model_answers, error = self._decide(uuid4().hex, log_line)
         seconds = time.perf_counter() - started
         self._recorder.record(log_line, response, model_answers, error, seconds)
+        if self._review_queue is not None and response.decision is Decision.HUMAN_REVIEW:
+            self._review_queue.send(log_line, response)
         return response
 
     def _decide(

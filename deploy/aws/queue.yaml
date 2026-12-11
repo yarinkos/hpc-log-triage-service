@@ -1,0 +1,11 @@
+# The ACK controller sees this file and creates the queue in AWS, so whoever applies it needs
+# no AWS permissions of their own.
+apiVersion: sqs.services.k8s.aws/v1alpha1
+kind: Queue
+metadata:
+  name: hpc-human-review
+spec:
+  queueName: hpc-human-review
+  messageRetentionPeriod: "1209600" # keep events for 14 days, the longest SQS allows
+  visibilityTimeout: "1800" # give an engineer 30 minutes before someone else sees the event
+  receiveMessageWaitTimeSeconds: "20"
