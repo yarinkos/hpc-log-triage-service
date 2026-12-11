@@ -23,7 +23,7 @@ An HTTP service that reads one event from a high-performance computing (HPC) clu
 | 7 | Kubernetes manifests validate, with probes, limits, graceful shutdown and a NetworkPolicy | Met | [deploy/k8s](deploy/k8s), and the "Kubernetes manifests" job in CI |
 | 8 | CI runs lint, type checks, tests, image build, manifest validation and security scans | Met | [CI runs](https://github.com/yarinkos/hpc-log-triage-service/actions/workflows/ci.yml) |
 | 9 | No secrets in the repository or the image | Met | gitleaks and Trivy in CI |
-| 10 | The main design and operations questions are answered | Open | |
+| 10 | The main design and operations questions are answered | Met | [Design choice](#which-design-choice-mattered-most-and-what-was-the-trade-off), [runbook update](#would-you-release-the-runbook-update), [worse advice](#the-api-is-healthy-but-operators-report-worse-advice-what-first) |
 
 ## How it works
 
@@ -52,6 +52,25 @@ To see what each method says about one line:
 ```bash
 .venv/bin/python -m scripts.try_methods "2 node-7 node psu 1072762668 1 psu failure"
 ```
+
+## Which design choice mattered most, and what was the trade-off?
+
+**The model answers questions, and our code makes the decision.** The model is asked two separate questions: is this a fault, and which runbook covers it? If it sees a fault but no matching runbook, our code always sends the event to a person.
+
+At first the model chose the decision itself. It often confused "no runbook matches" with "nothing is wrong", and called real faults `routine`, so nobody would have looked at them. Asking both questions in one call barely helped. Asking about the fault first, without showing the runbooks, fixed most of it:
+
+| Out of 102 test and fresh cases | `model` | `harness` | `split` |
+|---|---|---|---|
+| Correct | 81 | 81 | 89 |
+| Faults hidden as `routine` | 13 | 11 | 2 |
+| Events sent to a person for no reason | 1 | 1 | 3 |
+
+What we gave up:
+
+- **More calls.** Each event that reaches the model needs two chat calls instead of one, so the service reaches the NVIDIA request limit sooner. Twelve requests at once were enough to have some refused, and those events went to a person.
+- **A little more work for engineers,** because more events go to a person for no reason. A hidden fault costs more than an extra look.
+
+These numbers come from one run of each method, and `split` was designed after seeing mistakes in these cases, so its lead on new events may be smaller.
 
 ## Assumptions
 
