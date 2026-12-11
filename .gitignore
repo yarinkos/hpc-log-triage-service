@@ -1,6 +1,9 @@
 # Local files (dataset and notes)
 /local/
 
+# Trained model, recreated by ml/resolution_model.py
+/ml/model.pt
+
 # Secrets
 .env
 .env.*
