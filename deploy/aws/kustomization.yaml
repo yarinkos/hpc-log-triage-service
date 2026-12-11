@@ -1,0 +1,34 @@
+# Optional: everything in deploy/k8s, plus a queue on AWS for events that need a person.
+# Needs an EKS cluster with Pod Identity and the ACK controllers for SQS, IAM and EKS.
+#
+# Before use, replace these example values in all the files in this folder:
+#   111122223333   your AWS account ID
+#   us-east-1      your AWS region
+#   my-cluster     the name of your EKS cluster
+#
+# kubectl apply -k deploy/aws
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hpc-triage
+resources:
+  - ../k8s
+  - queue.yaml
+  - permissions.yaml
+  - networkpolicy.yaml
+patches:
+  # Run the pods as the service account that may send to the queue.
+  - target:
+      kind: Deployment
+      name: hpc-log-triage
+    patch: |
+      - op: add
+        path: /spec/template/spec/serviceAccountName
+        value: hpc-log-triage
+configMapGenerator:
+  - name: hpc-log-triage
+    namespace: hpc-triage
+    behavior: merge
+    literals:
+      # This setting turns the queue on.
+      - HUMAN_REVIEW_QUEUE_URL=https://sqs.us-east-1.amazonaws.com/111122223333/hpc-human-review
+      - AWS_REGION=us-east-1

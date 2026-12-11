@@ -7,6 +7,7 @@ from app.config import Settings
 from app.methods import build_method
 from app.models import NvidiaModels
 from app.observability import MeasuredModels, Metrics, Recorder, configure_logging
+from app.review_queue import ReviewQueue, build_review_queue
 from app.runbooks import load_runbooks
 from app.schemas import TriageRequest, TriageResponse
 from app.triage import TriageService
@@ -43,7 +44,9 @@ def create_app(service: TriageService, metrics: Metrics, has_api_key: bool) -> F
     return app
 
 
-def build_service(settings: Settings, metrics: Metrics | None = None) -> TriageService:
+def build_service(
+    settings: Settings, metrics: Metrics | None = None, review_queue: ReviewQueue | None = None
+) -> TriageService:
     metrics = metrics or Metrics()
     models = MeasuredModels(NvidiaModels(settings), metrics)
     running = {
@@ -58,6 +61,7 @@ def build_service(settings: Settings, metrics: Metrics | None = None) -> TriageS
         method=build_method(settings.triage_method, models),
         recorder=Recorder(metrics, running),
         runbooks_per_event=settings.runbooks_per_event,
+        review_queue=review_queue,
     )
 
 
@@ -66,4 +70,6 @@ def production_app() -> FastAPI:
     settings = Settings()
     metrics = Metrics()
     has_api_key = bool(settings.nvidia_api_key.get_secret_value())
-    return create_app(build_service(settings, metrics), metrics, has_api_key)
+    # Only the server uses the queue. Evaluations must not fill it with test events.
+    service = build_service(settings, metrics, build_review_queue(settings, metrics))
+    return create_app(service, metrics, has_api_key)

@@ -1,0 +1,53 @@
+# EKS Pod Identity lets the pods send to the queue without any stored AWS keys:
+# the pods run as a service account, and the association gives that account an AWS role.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: hpc-log-triage
+automountServiceAccountToken: false
+---
+apiVersion: iam.services.k8s.aws/v1alpha1
+kind: Role
+metadata:
+  name: hpc-log-triage
+spec:
+  name: hpc-log-triage
+  description: Lets the triage service send events to the human review queue
+  # Only EKS Pod Identity may use this role.
+  assumeRolePolicyDocument: |
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {"Service": "pods.eks.amazonaws.com"},
+          "Action": ["sts:AssumeRole", "sts:TagSession"],
+          "Condition": {"StringEquals": {"aws:SourceAccount": "111122223333"}}
+        }
+      ]
+    }
+  # Send only: the service cannot read or delete events, and cannot use any other queue.
+  inlinePolicies:
+    send-to-review-queue: |
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "sqs:SendMessage",
+            "Resource": "arn:aws:sqs:us-east-1:111122223333:hpc-human-review"
+          }
+        ]
+      }
+---
+apiVersion: eks.services.k8s.aws/v1alpha1
+kind: PodIdentityAssociation
+metadata:
+  name: hpc-log-triage
+spec:
+  clusterName: my-cluster
+  namespace: hpc-triage
+  serviceAccount: hpc-log-triage
+  roleRef:
+    from:
+      name: hpc-log-triage

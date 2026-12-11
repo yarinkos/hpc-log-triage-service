@@ -1,5 +1,6 @@
 """Keeps the Kubernetes files in step with the code. CI checks that they are valid."""
 
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -12,10 +13,11 @@ from app.main import create_app
 
 ROOT = Path(__file__).parent.parent
 K8S = ROOT / "deploy" / "k8s"
+AWS = ROOT / "deploy" / "aws"
 
 
-def load(name):
-    return yaml.safe_load((K8S / name).read_text())
+def load(name, folder=K8S):
+    return yaml.safe_load((folder / name).read_text())
 
 
 POD = load("deployment.yaml")["spec"]["template"]["spec"]
@@ -66,3 +68,25 @@ def test_the_pod_and_the_example_agree_on_the_secret():
     reference = CONTAINER["env"][0]["valueFrom"]["secretKeyRef"]
     assert reference["name"] == secret["metadata"]["name"]
     assert secret["stringData"] == {reference["key"]: "replace-me"}
+
+
+def test_the_aws_files_agree_with_each_other(monkeypatch):
+    config = load("kustomization.yaml", AWS)["configMapGenerator"][0]["literals"]
+    for literal in config:
+        name, value = literal.split("=", 1)
+        monkeypatch.setenv(name, value)
+    settings = Settings()
+
+    account, queue = settings.human_review_queue_url.split("/")[-2:]
+    assert queue == load("queue.yaml", AWS)["spec"]["queueName"]
+
+    permissions = (AWS / "permissions.yaml").read_text()
+    service_account, role, association = yaml.safe_load_all(permissions)
+    policy = json.loads(role["spec"]["inlinePolicies"]["send-to-review-queue"])
+    assert policy["Statement"][0]["Action"] == "sqs:SendMessage"
+    assert policy["Statement"][0]["Resource"] == (
+        f"arn:aws:sqs:{settings.aws_region}:{account}:{queue}"
+    )
+    json.loads(role["spec"]["assumeRolePolicyDocument"])
+    assert association["spec"]["serviceAccount"] == service_account["metadata"]["name"]
+    assert association["spec"]["roleRef"]["from"]["name"] == role["metadata"]["name"]

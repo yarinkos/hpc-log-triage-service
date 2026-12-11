@@ -1,0 +1,17 @@
+# The main policy blocks all of 169.254.0.0/16, to keep pods away from the cloud metadata server.
+# Pod Identity hands out credentials from one address in that range, so allow only that one.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hpc-log-triage-pod-identity
+spec:
+  podSelector:
+    matchLabels:
+      app: hpc-log-triage
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 169.254.170.23/32
+      ports:
+        - port: 80

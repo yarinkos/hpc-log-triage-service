@@ -114,6 +114,7 @@ This example is shortened. `model_answers` is what the model said, and `decision
 | `triage_duration_seconds` | How long each event takes |
 | `model_call_duration_seconds` | How long the NVIDIA API takes |
 | `model_call_failures_total` | Failed calls to the NVIDIA API |
+| `review_queue_messages_total` | Events sent to the human review queue, if it is on |
 | `triage_info` | Which models, method and runbooks are running |
 
 **Health checks:** `GET /healthz` says whether the process is alive. `GET /readyz` says whether it is configured.
@@ -193,6 +194,7 @@ Set options with `-e`:
 | `CHAT_MODEL` | `nvidia/nemotron-3.5-lightning-30b-a3b` | Model that analyzes events |
 | `MODEL_TIMEOUT_S` | `15` | Time limit for one call to the NVIDIA API |
 | `SHUTDOWN_TIMEOUT_S` | `30` | Time that open requests get to finish |
+| `HUMAN_REVIEW_QUEUE_URL` | none | Optional [queue for human reviews](#optional-a-queue-for-human-reviews) |
 
 After changing a dependency in `pyproject.toml`, update the lock file:
 
@@ -215,6 +217,26 @@ kubectl apply -k deploy/k8s
 - **Least privilege:** pods run as non-root with a read-only file system, no Linux capabilities and no Kubernetes credentials.
 - **Network:** only namespaces labeled `hpc-triage-client=true` can call the service. The service itself can only look up names and make HTTPS calls to public addresses. A standard NetworkPolicy cannot limit it to the NVIDIA host by name.
 
+## Optional: a queue for human reviews
+
+By default, `human_review` is only an answer. If nobody reads it, it is lost. With this option, the service also sends each of these events to an Amazon SQS queue, where engineers can work through them.
+
+It is off unless `HUMAN_REVIEW_QUEUE_URL` is set. If sending fails, the caller still gets the answer, and the failure shows up in the logs and in `review_queue_messages_total`.
+
+[deploy/aws](deploy/aws) sets it up on EKS:
+
+- **ACK** (AWS Controllers for Kubernetes) creates the queue from [queue.yaml](deploy/aws/queue.yaml), so developers need no AWS permissions of their own.
+- **EKS Pod Identity** lets the pods send to the queue with no stored AWS keys. They can send to this queue and do nothing else.
+- **The network policy** gets one exception, for the address that Pod Identity uses.
+
+To use it, replace the example account, region and cluster name in `deploy/aws`, and run:
+
+```bash
+kubectl apply -k deploy/aws
+```
+
+CI validates these files, and the tests check the code against a fake queue. None of it has run on a real AWS account.
+
 ## CI and releases
 
 Three workflows in [.github/workflows](.github/workflows):
@@ -233,7 +255,7 @@ CI does not call the model, so it needs no API key. It checks:
 | **Secrets** in the code and its whole history | gitleaks |
 | **Secrets** in the image | Trivy |
 | **Image vulnerabilities**, high or critical, that have a fix | Trivy. The full report is in the run summary and in the Security tab. |
-| **Image size**, at most 300 MB | `docker image inspect` |
+| **Image size**, at most 100 MB compressed | `docker image inspect` |
 | The image runs as non-root and shuts down cleanly | Docker |
 | Insecure code and vulnerable dependencies | bandit, pip-audit |
 | Kubernetes manifests | kubeconform, Trivy |
