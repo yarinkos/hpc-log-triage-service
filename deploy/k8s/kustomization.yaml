@@ -12,6 +12,8 @@ labels:
   - pairs:
       app.kubernetes.io/name: hpc-log-triage
 images:
+  # Releases are tagged by python-semantic-release. To deploy another one:
+  # cd deploy/k8s && kustomize edit set image hpc-log-triage=ghcr.io/yarinkos/hpc-log-triage-service:0.2.0
   - name: hpc-log-triage
     newName: ghcr.io/yarinkos/hpc-log-triage-service
     newTag: 0.1.0

@@ -1,13 +1,33 @@
 name: Release
 
-# To release version 0.2.0: set it in pyproject.toml and deploy/k8s/kustomization.yaml, merge,
-# and then push a tag named v0.2.0.
+# Runs after a merge to main that changes the service. python-semantic-release reads the commit
+# messages since the last tag: "fix:" makes a patch release, "feat:" a minor one, and a breaking
+# change ("feat!:") a major one. Other types, such as "docs:" or "ci:", make no release.
+# The version lives only in the git tag, so nothing is committed back to the protected main.
 on:
   push:
-    tags: ["v*.*.*"]
+    branches: [main]
+    paths:
+      - app/**
+      - runbooks/**
+      - deploy/**
+      - Dockerfile
+      - requirements.lock
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Force a release of this size. Use minor for the very first release.
+        type: choice
+        options: [none, patch, minor, major]
+        default: none
 
 permissions:
   contents: read
+
+# Two releases computed at once could pick the same version.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   ci:
@@ -16,27 +36,70 @@ jobs:
       contents: read
       security-events: write # CI reports vulnerabilities in the Security tab
 
-  publish:
-    name: Publish the image and the release
+  version:
+    name: Pick the version and tag it
     needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the tag and create the release
+    outputs:
+      released: ${{ steps.release.outputs.released }}
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the commits and tags since the last release
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install python-semantic-release==10.7.0
+      - name: Release if the commits call for it
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE: ${{ inputs.force || 'none' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          before=$(git tag --list 'v*' --sort=-v:refname | head -1)
+          force=()
+          [ "$FORCE" != none ] && force=("--$FORCE")
+          if [ -z "$before" ] && [ ${#force[@]} -eq 0 ]; then
+            echo "No release yet. Run this workflow by hand with force set to minor."
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          semantic-release version --no-commit --no-changelog --skip-build --tag --push --vcs-release "${force[@]}"
+          after=$(git tag --list 'v*' --sort=-v:refname | head -1)
+          if [ "$after" != "$before" ]; then
+            echo "Released $after." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "tag=$after" >> "$GITHUB_OUTPUT"
+          else
+            echo "No release: no fix, feature or breaking change since $before." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    name: Publish the image
+    needs: version
+    if: needs.version.outputs.released == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write # create the release
+      contents: read
       packages: write # push the image
     env:
       IMAGE: ghcr.io/${{ github.repository }}
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Check that the tag matches the project version
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+      - name: Read the version
         id: version
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "The tag is $GITHUB_REF_NAME, but pyproject.toml says $version."
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+        run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -59,7 +122,3 @@ jobs:
           # Records how the image was built and what is in it.
           provenance: mode=max
           sbom: true
-      - name: Create the GitHub release
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
