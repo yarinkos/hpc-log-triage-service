@@ -21,7 +21,7 @@ configMapGenerator:
   - name: hpc-log-triage
     literals:
       - TRIAGE_METHOD=split
-      - RUNBOOK_DIR=runbooks/v1
+      - RUNBOOK_DIR=runbooks/v2
       - CHAT_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b
       - MODEL_TIMEOUT_S=15
       - SHUTDOWN_TIMEOUT_S=30
