@@ -36,7 +36,7 @@ def fingerprint(runbooks: Path) -> str:
 
 def run_cases(runbooks: Path, method: MethodName) -> Run:
     logging.disable(logging.CRITICAL)  # model failures are counted in the report instead
-    settings = Settings(runbook_dir=runbooks, triage_method=method)
+    settings = Settings(runbook_dir=runbooks, triage_method=method, decision_cache_s=0)
     service = build_service(settings)
     cases = load_cases(CASES)
 

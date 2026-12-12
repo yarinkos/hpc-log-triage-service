@@ -1,0 +1,12 @@
+# Graceful shutdown protects one request when a pod stops. This protects the service when
+# Kubernetes stops pods on purpose, for example to drain a node: one pod at a time, at most.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: hpc-log-triage
+spec:
+  # A count rather than a minimum, so that it still holds when autoscaling adds pods.
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: hpc-log-triage

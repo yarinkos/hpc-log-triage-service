@@ -5,6 +5,7 @@ import pytest
 from botocore.stub import Stubber
 
 from app.config import Settings
+from app.limits import DecisionCache, ModelGate
 from app.methods import ModelMethod
 from app.observability import Recorder
 from app.review_queue import SqsReviewQueue, build_review_queue
@@ -27,7 +28,15 @@ class RecordingQueue:
 
 def service_with(queue, models, metrics):
     return TriageService(
-        load_runbooks(RUNBOOK_DIR), models, ModelMethod(models), Recorder(metrics, {}), 2, queue
+        load_runbooks(RUNBOOK_DIR),
+        models,
+        ModelMethod(models),
+        Recorder(metrics, {}),
+        runbooks_per_event=2,
+        metrics=metrics,
+        cache=DecisionCache(seconds=0, size=10),
+        gate=ModelGate(limit=8, metrics=metrics),
+        review_queue=queue,
     )
 
 

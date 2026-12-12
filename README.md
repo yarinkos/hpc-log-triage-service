@@ -33,6 +33,15 @@ An HTTP service that reads one event from a high-performance computing (HPC) clu
 
 The recommended action is copied from the runbook, not written by the model.
 
+### Limiting model calls
+
+The model is the only expensive step, so only events that need it are limited:
+
+- **Cache:** if the model already decided about an identical event in the last 5 minutes, the service reuses that decision. Identical means the same component, state and content, so the same fault on 100 nodes needs one model call. The response says `"cached": true`. A failed model call is not remembered.
+- **Limit:** at most 8 events use the model at the same time in each pod. Any more get HTTP 429 with `Retry-After: 1`, so the sender can try again. Routine events, health checks and metrics are never refused.
+
+In a test with the limit set to 2, five faults sent at once got two answers and three 429 responses. The same fault then arrived from three nodes: the first took 0.9 seconds, and the other two came from the cache in 2 milliseconds.
+
 ### Decision methods
 
 Set `TRIAGE_METHOD` to choose one. They all go through the same check in step 5.
@@ -111,7 +120,10 @@ This example is shortened. `model_answers` is what the model said, and `decision
 | `triage_decisions_total` | How many decisions of each kind, and whether a rule, the model, the guardrail or the fallback made them |
 | `triage_duration_seconds` | How long each event takes |
 | `model_call_duration_seconds` | How long the NVIDIA API takes |
-| `model_call_failures_total` | Failed calls to the NVIDIA API |
+| `model_call_failures_total` | Failed calls to the NVIDIA API, including `RateLimitError` |
+| `triage_rejected_total` | Events refused with HTTP 429 because the model was busy |
+| `decision_cache_lookups_total` | Events that needed the model, and whether a recent decision was reused |
+| `model_slots_busy`, `model_slots_total` | Events using the model now, and how many may. Autoscaling uses these. |
 | `review_queue_messages_total` | Events sent to the human review queue, if it is on |
 | `triage_info` | Which models, method and runbooks are running |
 
@@ -192,6 +204,8 @@ Set options with `-e`:
 | `CHAT_MODEL` | `nvidia/nemotron-3.5-lightning-30b-a3b` | Model that analyzes events |
 | `MODEL_TIMEOUT_S` | `15` | Time limit for one call to the NVIDIA API |
 | `SHUTDOWN_TIMEOUT_S` | `30` | Time that open requests get to finish |
+| `MAX_MODEL_EVENTS` | `8` | Events that may use the model at the same time, in each pod |
+| `DECISION_CACHE_S` | `300` | How long to reuse a decision. `0` turns the cache off. |
 | `HUMAN_REVIEW_QUEUE_URL` | none | Optional [queue for human reviews](#optional-a-queue-for-human-reviews) |
 
 After changing a dependency in `pyproject.toml`, update the lock file:
@@ -212,8 +226,21 @@ kubectl apply -k deploy/k8s
 
 - **Health probes:** a startup and a liveness probe call `/healthz`, and a readiness probe calls `/readyz`.
 - **Graceful shutdown:** a pod keeps serving for 5 seconds while traffic moves away, then gets 30 seconds to finish open requests.
+- **No downtime:** an update starts a new pod before it stops an old one, and when Kubernetes drains a node, a disruption budget lets it stop only one pod at a time.
 - **Least privilege:** pods run as non-root with a read-only file system, no Linux capabilities and no Kubernetes credentials.
 - **Network:** only namespaces labeled `hpc-triage-client=true` can call the service. The service itself can only look up names and make HTTPS calls to public addresses. A standard NetworkPolicy cannot limit it to the NVIDIA host by name.
+
+## Optional: autoscaling
+
+[deploy/keda](deploy/keda) adds pods when the model slots are busy, using KEDA and Prometheus. It keeps between 2 and 6 pods, and aims for 70% of each pod's 8 slots in use.
+
+CPU would be the wrong signal. The pods spend most of their time waiting for the NVIDIA API, and used about 16% of a CPU under load, so they can be full while the CPU looks idle. The upper limit matters too: every pod adds 8 more calls to the NVIDIA API, so pods times `MAX_MODEL_EVENTS` must stay within the quota.
+
+```bash
+kubectl apply -k deploy/keda
+```
+
+It needs KEDA and Prometheus in the cluster, so CI validates the files but nothing here has run them.
 
 ## Optional: a queue for human reviews
 

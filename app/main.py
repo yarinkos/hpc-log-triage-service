@@ -1,9 +1,11 @@
 import sys
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app.config import Settings
+from app.limits import DecisionCache, ModelGate, Overloaded
 from app.methods import build_method
 from app.models import NvidiaModels
 from app.observability import MeasuredModels, Metrics, Recorder, configure_logging
@@ -15,6 +17,15 @@ from app.triage import TriageService
 
 def create_app(service: TriageService, metrics: Metrics, has_api_key: bool) -> FastAPI:
     app = FastAPI(title="HPC Log Triage Service")
+
+    # Health checks and metrics never reach the model, so they are never refused.
+    @app.exception_handler(Overloaded)
+    def overloaded(request: Request, error: Overloaded) -> JSONResponse:
+        return JSONResponse(
+            status_code=429,
+            content={"detail": "Too many events are waiting for the model. Try again shortly."},
+            headers={"Retry-After": "1"},
+        )
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
@@ -61,6 +72,9 @@ def build_service(
         method=build_method(settings.triage_method, models),
         recorder=Recorder(metrics, running),
         runbooks_per_event=settings.runbooks_per_event,
+        metrics=metrics,
+        cache=DecisionCache(settings.decision_cache_s, settings.decision_cache_size),
+        gate=ModelGate(settings.max_model_events, metrics),
         review_queue=review_queue,
     )
 

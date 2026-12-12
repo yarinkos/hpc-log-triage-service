@@ -1,0 +1,12 @@
+# Optional: everything in deploy/k8s, plus autoscaling with KEDA.
+# Needs KEDA and a Prometheus that collects the pods' metrics. Set serverAddress in
+# scaledobject.yaml to your Prometheus, and label its namespace hpc-triage-client=true so that
+# the network policy lets it reach /metrics.
+#
+# kubectl apply -k deploy/keda
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hpc-triage
+resources:
+  - ../k8s
+  - scaledobject.yaml
