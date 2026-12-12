@@ -52,7 +52,7 @@ Set `TRIAGE_METHOD` to choose one. They all go through the same check in step 5.
 | `harness` | Is this a fault? Which runbook covers it? Both in one call. | Our code: a fault without a runbook goes to a person |
 | `split` (default) | The same two questions in separate calls. The first call does not see the runbooks. | Our code: also, if the two answers disagree, a person decides |
 
-`split` is the default because it did best on the labeled cases. It hid 2 faults, compared with 13 for `model` and 11 for `harness`, at the cost of one more model call per event. This is from a single run of each method, and the results vary slightly between runs. See the [full comparison](eval/results/v1-methods.md).
+`split` is the default because it did best on the labeled cases. It hid 2 faults, compared with 13 for `model` and 11 for `harness`, at the cost of one more model call per event. This is from a single run of each method, and the results vary slightly between runs. See [the three methods side by side](docs/methods.md), and the [full comparison](eval/results/v1-methods.md).
 
 To see what each method says about one line:
 
