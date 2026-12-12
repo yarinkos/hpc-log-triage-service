@@ -319,6 +319,14 @@ To run the basic checks before each commit:
 
 To release a version, set it in `pyproject.toml` and `deploy/k8s/kustomization.yaml`, merge, and push a matching tag.
 
+## Known limitations and next steps
+
+- **A queue for incoming events.** The service answers each request right away, because a person may be waiting for the answer. If events arrive as a stream, for example from Kafka, a queue in front of the service would suit better.
+- **Shadow mode for new runbooks.** The release gate tests a runbook update on 128 labeled cases. Next, a new version could also run on live traffic next to the current one, with only the current answers going to engineers, and the two compared.
+- **Connect the resolution model to the review queue.** The model predicts which faults will resolve by themselves, but nothing uses it yet. It could sort events into an urgent queue and a can-wait queue.
+- **The release gate does not notice prompt or model changes.** It knows when the runbooks or the labeled cases change since the last evaluation, but not when the prompt or the model does.
+- **AWS and KEDA have not run on a real cluster.** CI validates their files, and the code is tested against a fake queue.
+
 ## Verify
 
 The tests use a fake model, so they need no API key.
