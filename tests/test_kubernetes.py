@@ -2,7 +2,6 @@
 
 import json
 import re
-import tomllib
 from pathlib import Path
 
 import pytest
@@ -40,11 +39,6 @@ def test_the_image_contains_the_configured_runbooks():
     runbooks = CONFIG["RUNBOOK_DIR"]
     assert f"COPY {runbooks} {runbooks}\n" in (ROOT / "Dockerfile").read_text()
     assert Settings().runbook_dir == Path(runbooks)
-
-
-def test_the_image_tag_matches_the_project_version():
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
-    assert load("kustomization.yaml")["images"][0]["newTag"] == project["project"]["version"]
 
 
 def test_pods_get_enough_time_to_shut_down():

@@ -294,7 +294,7 @@ Three workflows in [.github/workflows](.github/workflows):
 | Workflow | When it runs | What it does |
 |---|---|---|
 | `ci.yml` | Every pull request, and every push to `main` | The checks below |
-| `release.yml` | When a version tag such as `v0.1.0` is pushed | Runs CI, publishes the image to `ghcr.io`, and creates a GitHub release |
+| `release.yml` | After a merge to `main` that changes the service | Picks the next version from the commit messages, tags it, creates a GitHub release, and publishes the image to `ghcr.io` |
 | `evaluate.yml` | By hand | Runs the labeled cases through the real model. Needs an `NVIDIA_API_KEY` repository secret. |
 
 CI does not call the model, so it needs no API key. It checks:
@@ -317,7 +317,16 @@ To run the basic checks before each commit:
 .venv/bin/pre-commit install
 ```
 
-To release a version, set it in `pyproject.toml` and `deploy/k8s/kustomization.yaml`, merge, and push a matching tag.
+Releases use [python-semantic-release](https://python-semantic-release.readthedocs.io/) and [Conventional Commits](https://www.conventionalcommits.org/). After a merge, it reads the commit messages since the last release:
+
+| Commit message | Release |
+|---|---|
+| `fix: handle empty log lines` | Patch: 0.1.0 to 0.1.1 |
+| `feat: add a decision cache` | Minor: 0.1.0 to 0.2.0 |
+| `feat!: change the response format` | Major, from version 1.0.0 on. Before that, minor. |
+| `docs:`, `test:`, `ci:`, `refactor:` | None |
+
+The version exists only as a git tag. Nothing is committed back to `main`, which is protected. Changes to the README or the tests alone do not start the workflow. The first release was made by running the workflow by hand with `force` set to `minor`.
 
 ## Known limitations and next steps
 

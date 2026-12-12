@@ -1,6 +1,7 @@
 [project]
 name = "hpc-log-triage-service"
-version = "0.1.0"
+# The version comes from the latest git tag, which python-semantic-release creates.
+dynamic = ["version"]
 description = "Triage service for HPC cluster log events"
 requires-python = ">=3.12"
 dependencies = [
@@ -21,11 +22,32 @@ dev = ["pytest>=8.0", "httpx>=0.27", "ruff>=0.6", "mypy>=1.11", "types-PyYAML", 
 ml = ["torch>=2.4", "scikit-learn>=1.5"]
 
 [build-system]
-requires = ["setuptools>=70"]
+requires = ["setuptools>=70", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["app"]
+
+[tool.setuptools_scm]
+fallback_version = "0.0.0"
+
+# Releases: merging to main reads the commit messages and picks the next version.
+# "fix:" makes a patch release, "feat:" a minor one, and "feat!:" or "BREAKING CHANGE:" a major
+# one. "docs:", "test:", "ci:" and others make no release. Only a tag is created: nothing is
+# committed back to main, which is protected.
+[tool.semantic_release]
+tag_format = "v{version}"
+commit_parser = "conventional"
+allow_zero_version = true
+major_on_zero = false
+build_command = ""
+
+[tool.semantic_release.branches.main]
+match = "main"
+prerelease = false
+
+[tool.semantic_release.remote]
+type = "github"
 
 [tool.ruff]
 line-length = 100
