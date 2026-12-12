@@ -1,0 +1,31 @@
+# Adds pods when the model slots are busy. CPU would be the wrong signal: the pods spend most
+# of their time waiting for the NVIDIA API, so they can be full while the CPU is idle.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: hpc-log-triage
+spec:
+  scaleTargetRef:
+    name: hpc-log-triage
+  minReplicaCount: 2
+  # Each pod may make MAX_MODEL_EVENTS calls at once, so pods x MAX_MODEL_EVENTS must stay
+  # within the NVIDIA API quota. 6 pods x 8 = 48 calls at most.
+  maxReplicaCount: 6
+  pollingInterval: 15
+  # If Prometheus cannot be reached, keep this many pods instead of guessing.
+  fallback:
+    failureThreshold: 3
+    replicas: 4
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 300 # wait 5 quiet minutes before removing a pod
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-server.monitoring.svc:80
+        # Busy slots across all pods. KEDA aims for this value per pod, which is 70% of the
+        # 8 slots that each pod has.
+        query: sum(model_slots_busy{namespace="hpc-triage"})
+        threshold: "5.6"

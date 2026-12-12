@@ -54,6 +54,27 @@ class Metrics:
             ["result"],
             registry=self.registry,
         )
+        self.cache_lookups = Counter(
+            "decision_cache_lookups",
+            "Events that needed the model, by whether a recent decision was reused",
+            ["result"],
+            registry=self.registry,
+        )
+        self.rejected = Counter(
+            "triage_rejected",
+            "Events refused with HTTP 429, because the model was busy",
+            registry=self.registry,
+        )
+        self.model_slots_busy = Gauge(
+            "model_slots_busy",
+            "Events using the model right now. Autoscaling adds pods when this is high.",
+            registry=self.registry,
+        )
+        self.model_slots_total = Gauge(
+            "model_slots_total",
+            "Events that may use the model at the same time (MAX_MODEL_EVENTS)",
+            registry=self.registry,
+        )
         self.info = Gauge(
             "triage_info",
             "What is running. Always 1.",
@@ -118,6 +139,7 @@ class Recorder:
                     "log_line": log_line,
                     "decision": response.decision,
                     "source": response.source,
+                    "cached": response.cached,
                     "runbook": response.runbook.id if response.runbook else None,
                     "retrieved": {match.id: match.score for match in response.retrieved},
                     "model_answers": model_answers,

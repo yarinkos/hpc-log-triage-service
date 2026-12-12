@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     runbook_dir: Path = Path("runbooks/v1")
     runbooks_per_event: int = Field(default=2, ge=1)
 
+    # At most this many events use the model at the same time, in each pod. More get HTTP 429.
+    max_model_events: int = Field(default=8, ge=1)
+    # Reuse a decision about an identical event for this long. 0 turns the cache off.
+    decision_cache_s: float = Field(default=300, ge=0)
+    decision_cache_size: int = Field(default=10_000, ge=1)
+
     # Optional. If set, events that need a person are also sent to this Amazon SQS queue.
     human_review_queue_url: str = ""
     aws_region: str = "us-east-1"

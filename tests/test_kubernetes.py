@@ -14,6 +14,7 @@ from app.main import create_app
 ROOT = Path(__file__).parent.parent
 K8S = ROOT / "deploy" / "k8s"
 AWS = ROOT / "deploy" / "aws"
+KEDA = ROOT / "deploy" / "keda"
 
 
 def load(name, folder=K8S):
@@ -90,3 +91,20 @@ def test_the_aws_files_agree_with_each_other(monkeypatch):
     json.loads(role["spec"]["assumeRolePolicyDocument"])
     assert association["spec"]["serviceAccount"] == service_account["metadata"]["name"]
     assert association["spec"]["roleRef"]["from"]["name"] == role["metadata"]["name"]
+
+
+def test_autoscaling_matches_the_model_limit():
+    scaling = load("scaledobject.yaml", KEDA)["spec"]
+    trigger = scaling["triggers"][0]["metadata"]
+    slots = int(CONFIG["MAX_MODEL_EVENTS"])
+    assert float(trigger["threshold"]) == pytest.approx(0.7 * slots)
+    assert "model_slots_busy" in trigger["query"]
+    assert scaling["minReplicaCount"] == load("deployment.yaml")["spec"]["replicas"]
+    assert scaling["scaleTargetRef"]["name"] == load("deployment.yaml")["metadata"]["name"]
+
+
+def test_the_disruption_budget_protects_the_deployment():
+    budget = load("pdb.yaml")["spec"]
+    deployment = load("deployment.yaml")["spec"]
+    assert budget["selector"]["matchLabels"] == deployment["selector"]["matchLabels"]
+    assert budget["maxUnavailable"] < deployment["replicas"]
