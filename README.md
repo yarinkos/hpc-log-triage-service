@@ -1,7 +1,5 @@
 # HPC Log Triage Service
 
-> **WIP:** this project is a work in progress.
-
 An HTTP service that reads one event from a high-performance computing (HPC) cluster log and tells the on-call engineer what to do with it. Every event gets one of three decisions:
 
 | Decision | Meaning |
@@ -263,6 +261,31 @@ kubectl apply -k deploy/aws
 ```
 
 CI validates these files, and the tests check the code against a fake queue. None of it has run on a real AWS account.
+
+## Experiment: will a fault resolve by itself?
+
+Many events sent to a person fix themselves within minutes. [ml/resolution_model.py](ml/resolution_model.py) trains a small PyTorch model to predict which ones, so that engineers can look at the others first. The service does not use it yet.
+
+- **No labeling needed.** The log shows how each fault ended. "Not responding" followed by "running" resolved, and followed by "configured out" did not. That gives about 85,000 examples.
+- **The model** is a small neural head on top of a frozen Nemotron embedding and the recent history of the node.
+- **It is tested on the newest 20% of the log,** after training on the oldest 70%, so it never sees the future.
+
+The [results](ml/report.md) are scored by how well each approach tells the two kinds apart, where 0.5 is guessing and 1 is perfect:
+
+| Simple rule | Logistic regression | Neural head |
+|---|---|---|
+| 0.74 | 0.88 | 0.87 |
+
+It put 31% of the faults in "look first", and 97% of those did not resolve by themselves. The neural head did not beat logistic regression overall. What helps is the node's history, more than the type of model.
+
+It must only sort the queue and never remove events from it. Some faults may have resolved because somebody fixed them, and the log does not say which.
+
+To train it, download the [Loghub HPC dataset](https://zenodo.org/records/8196385/files/HPC.zip?download=1) and run:
+
+```bash
+.venv/bin/pip install -e ".[dev,ml]"
+.venv/bin/python -m ml.resolution_model --log path/to/HPC.log
+```
 
 ## CI and releases
 
