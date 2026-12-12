@@ -61,4 +61,5 @@ class TriageResponse(BaseModel):
     recommended_action: str | None = None
     source: Source
     method: MethodName
+    cached: bool = Field(default=False, description="Reused a recent decision")
     retrieved: list[Citation] = []

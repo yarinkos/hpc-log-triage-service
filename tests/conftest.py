@@ -5,6 +5,7 @@ from typing import Any, Literal
 import pytest
 from pydantic import BaseModel
 
+from app.limits import DecisionCache, ModelGate
 from app.methods import ModelMethod
 from app.observability import MeasuredModels, Metrics, Recorder
 from app.runbooks import load_runbooks
@@ -65,4 +66,7 @@ def service(models: FakeModels, metrics: Metrics) -> TriageService:
         method=ModelMethod(measured),
         recorder=Recorder(metrics, running),
         runbooks_per_event=2,
+        metrics=metrics,
+        cache=DecisionCache(seconds=0, size=10),
+        gate=ModelGate(limit=8, metrics=metrics),
     )

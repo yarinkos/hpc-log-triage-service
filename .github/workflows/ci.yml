@@ -109,7 +109,7 @@ jobs:
               -schema-location "https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRDS/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" -
           }
           validate < deploy/k8s/secret.example.yaml
-          for folder in deploy/k8s deploy/aws; do
+          for folder in deploy/k8s deploy/aws deploy/keda; do
             echo "== $folder"
             kubectl kustomize "$folder" | validate
           done

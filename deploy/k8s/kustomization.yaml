@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - deployment.yaml
   - service.yaml
+  - pdb.yaml
   - networkpolicy.yaml
 labels:
   - pairs:
@@ -24,3 +25,5 @@ configMapGenerator:
       - CHAT_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b
       - MODEL_TIMEOUT_S=15
       - SHUTDOWN_TIMEOUT_S=30
+      - MAX_MODEL_EVENTS=8
+      - DECISION_CACHE_S=300
