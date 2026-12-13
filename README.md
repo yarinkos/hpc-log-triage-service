@@ -8,6 +8,14 @@ An HTTP service that reads one event from a high-performance computing (HPC) clu
 | `action` | A known fault with a runbook. The response cites the runbook. |
 | `human_review` | No runbook clearly applies, or the service is unsure. |
 
+## Also in this repository
+
+- **[A model that sorts the human review queue](#experiment-will-a-fault-resolve-by-itself).** A small PyTorch model predicts which faults will resolve by themselves within 30 minutes. Its labels come from the log itself, with no manual labeling. It marked 31% of the faults "look first", and 97% of those did not resolve by themselves.
+- **[Three decision methods, compared](docs/methods.md).** The default hides 2 faults, compared with 13 and 11 for the other two.
+- **[A release gate for runbook updates](#would-you-release-the-runbook-update).** It blocks the v2 runbooks in [pull request #4](https://github.com/yarinkos/hpc-log-triage-service/pull/4), even though the score did not fall.
+- **[Load control](#limiting-model-calls) and [autoscaling](#optional-autoscaling).** A decision cache, a limit on model calls, and KEDA scaling on busy model slots.
+- **[An optional AWS queue for human reviews](#optional-a-queue-for-human-reviews),** created by ACK and reached with Pod Identity.
+
 ## Definition of Done
 
 | # | Criterion | Status | Evidence |
