@@ -16,7 +16,7 @@ ENV PATH=/venv/bin:$PATH \
     PORT=8080
 WORKDIR /srv
 COPY --from=dependencies /venv /venv
-COPY runbooks/v1 runbooks/v1
+COPY runbooks/v2 runbooks/v2
 COPY app app
 
 # A number, not a name, so that Kubernetes can tell it is not root. The files belong to root,
