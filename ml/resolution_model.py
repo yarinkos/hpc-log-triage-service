@@ -1,7 +1,10 @@
-"""Predicts whether a fault that needs a person will resolve by itself within 30 minutes.
+"""Predicts two things about a fault that needs a person, with one model and two heads:
 
-An engineer could use this to decide which event in the review queue to look at first. It must
-never remove an event from the queue.
+1. Will it resolve by itself within 30 minutes?
+2. If it clears, will it come back within a day?
+
+An engineer could use the first to decide which event in the review queue to look at first, and
+the second to find sources that keep failing. It must never remove an event from the queue.
 
 Nobody labeled this data. The log itself shows how each fault ended: "not responding" followed
 by "running" resolved, and followed by "configured out" did not.
@@ -14,8 +17,8 @@ import math
 import re
 from bisect import bisect_left
 from collections import defaultdict, deque
-from collections.abc import Iterable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -81,6 +84,7 @@ class Example:
     fault: Fault
     history: list[float]
     resolved: bool
+    recurs: bool | None  # None when the log does not show the whole day after the fault
 
 
 def read_events(lines: Iterable[str]) -> list[Event]:
@@ -114,6 +118,19 @@ def how_it_ended(fault: Fault, start: float, later: Iterable[Event]) -> bool:
             return True
         if event.content in fault.worse:
             break
+    return False
+
+
+def comes_back(fault: Fault, start: float, later: Iterable[Event]) -> bool:
+    """True if, within a day, the source reports healthy and then the same fault again."""
+    cleared = False
+    for event in later:
+        if event.time - start > DAY:
+            break
+        if event.content in fault.resolved:
+            cleared = True
+        elif cleared and event.content == fault.content:
+            return True
     return False
 
 
@@ -169,11 +186,16 @@ def build_examples(events: list[Event]) -> list[Example]:
             # Only what was already known at this moment. Using anything later would be cheating.
             history = _history(event, fault, past, last_message.get(source), window)
 
-            later = by_source[source][position[source] : position[source] + 200]
-            resolved = how_it_ended(fault, event.time, later)
+            same_source = by_source[source]
+            start = position[source]
+            resolved = how_it_ended(fault, event.time, same_source[start : start + 200])
             # Near the end of the log we cannot see how a fault ended.
             if event.time + HORIZON <= end_of_log:
-                examples.append(Example(event.time, fault, history, resolved))
+                recurs = None
+                if event.time + DAY <= end_of_log:
+                    later = (same_source[i] for i in range(start, len(same_source)))
+                    recurs = comes_back(fault, event.time, later)
+                examples.append(Example(event.time, fault, history, resolved, recurs))
             past.faults.append(event.time)
             past.endings.append((event.time + HORIZON, resolved))
             window.append((event.time, event.node))
@@ -218,27 +240,29 @@ def _history(
     ]
 
 
-class ResolutionHead(nn.Module):
-    """A small trainable head. Its inputs are a frozen text embedding and the fault's history."""
+class FaultHeads(nn.Module):
+    """A shared trunk with two small heads on top. Its inputs are a frozen text embedding and
+    the fault's history. The first head predicts resolving, and the second predicts coming back.
+    """
 
-    def __init__(self, embedding_size: int, history_size: int) -> None:
+    def __init__(self, embedding_size: int, history_size: int, dropout: float = 0.2) -> None:
         super().__init__()
         # Squeeze the long embedding first, so that it does not drown out the short history.
         self.text = nn.Linear(embedding_size, 16)
-        self.head = nn.Sequential(
+        self.trunk = nn.Sequential(
             nn.Linear(16 + history_size, 64),
             nn.ReLU(),
-            nn.Dropout(0.2),
+            nn.Dropout(dropout),
             nn.Linear(64, 32),
             nn.ReLU(),
-            nn.Linear(32, 1),
         )
+        self.resolves = nn.Linear(32, 1)
+        self.recurs = nn.Linear(32, 1)
 
     def forward(self, embedding: torch.Tensor, history: torch.Tensor) -> torch.Tensor:
-        """Returns logits. Apply a sigmoid to get the probability of resolving."""
-        combined = torch.cat([torch.relu(self.text(embedding)), history], dim=1)
-        logits: torch.Tensor = self.head(combined).squeeze(1)
-        return logits
+        """Returns logits, one column per head. Apply a sigmoid to get probabilities."""
+        shared = self.trunk(torch.cat([torch.relu(self.text(embedding)), history], dim=1))
+        return torch.cat([self.resolves(shared), self.recurs(shared)], dim=1)
 
 
 def embed_faults() -> dict[str, list[float]]:
@@ -260,6 +284,8 @@ class Data:
     embedding: torch.Tensor
     history: torch.Tensor
     resolved: torch.Tensor
+    recurs: torch.Tensor
+    recurs_known: torch.Tensor
 
 
 def to_data(
@@ -271,6 +297,8 @@ def to_data(
         torch.tensor([embeddings[e.fault.text] for e in examples], dtype=torch.float32),
         torch.tensor(history, dtype=torch.float32),
         torch.tensor([e.resolved for e in examples], dtype=torch.float32),
+        torch.tensor([bool(e.recurs) for e in examples], dtype=torch.float32),
+        torch.tensor([e.recurs is not None for e in examples]),
     )
 
 
@@ -281,29 +309,60 @@ def split_by_time(examples: list[Example]) -> tuple[list[Example], list[Example]
     """
     times = sorted(example.time for example in examples)
     first, second = times[int(len(times) * 0.7)], times[int(len(times) * 0.8)]
+
+    def within(example: Example, end: float) -> Example:
+        # A label must not look into the next part. Forget a day that runs into it.
+        if example.time + DAY < end:
+            return example
+        return replace(example, recurs=None)
+
     # Drop faults whose 30 minutes run into the next part.
-    train = [e for e in examples if e.time + HORIZON < first]
-    tune = [e for e in examples if first <= e.time and e.time + HORIZON < second]
+    train = [within(e, first) for e in examples if e.time + HORIZON < first]
+    tune = [within(e, second) for e in examples if first <= e.time and e.time + HORIZON < second]
     test = [e for e in examples if second <= e.time]
     return train, tune, test
 
 
-def train_head(train: Data, tune: Data, epochs: int = 30, seed: int = 7) -> ResolutionHead:
+def _loss(
+    logits: torch.Tensor, data: Data, rows: torch.Tensor, weights: Sequence[float]
+) -> torch.Tensor:
+    """The weighted sum of both heads' losses. A fault without a known ending of the day does
+    not count for the second head."""
+    bce = nn.functional.binary_cross_entropy_with_logits
+    total = weights[0] * bce(logits[:, 0], data.resolved[rows])
+    known = data.recurs_known[rows]
+    if weights[1] and known.any():
+        total = total + weights[1] * bce(logits[known, 1], data.recurs[rows][known])
+    return total
+
+
+def train_heads(
+    train: Data,
+    tune: Data,
+    weights: Sequence[float] = (1.0, 1.0),
+    epochs: int = 30,
+    seed: int = 7,
+    batch_size: int = 512,
+    lr: float = 1e-3,
+    dropout: float = 0.2,
+) -> FaultHeads:
+    """weights (1, 0) trains only the first head, (0, 1) only the second, and (1, 1) both."""
     torch.manual_seed(seed)
-    model = ResolutionHead(train.embedding.shape[1], train.history.shape[1])
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
-    loss_function = nn.BCEWithLogitsLoss()
+    model = FaultHeads(train.embedding.shape[1], train.history.shape[1], dropout)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-2)
+    everything = torch.arange(len(tune.examples))
     best_loss, best_weights = float("inf"), model.state_dict()
     for _ in range(epochs):
         model.train()
-        for batch in torch.randperm(len(train.examples)).split(512):
+        for batch in torch.randperm(len(train.examples)).split(batch_size):
             optimizer.zero_grad()
             logits = model(train.embedding[batch], train.history[batch])
-            loss_function(logits, train.resolved[batch]).backward()
+            _loss(logits, train, batch, weights).backward()
             optimizer.step()
         model.eval()
         with torch.no_grad():
-            loss = loss_function(model(tune.embedding, tune.history), tune.resolved).item()
+            logits = model(tune.embedding, tune.history)
+            loss = _loss(logits, tune, everything, weights).item()
         if loss < best_loss:  # keep the version that does best on data it was not trained on
             best_loss = loss
             best_weights = {name: value.clone() for name, value in model.state_dict().items()}
@@ -312,70 +371,109 @@ def train_head(train: Data, tune: Data, epochs: int = 30, seed: int = 7) -> Reso
     return model
 
 
-def predict(model: ResolutionHead, data: Data) -> np.ndarray:
+def predict(model: FaultHeads, data: Data, head: int) -> np.ndarray:
     with torch.no_grad():
-        probabilities: np.ndarray = torch.sigmoid(model(data.embedding, data.history)).numpy()
+        logits = model(data.embedding, data.history)[:, head]
+        probabilities: np.ndarray = torch.sigmoid(logits).numpy()
     return probabilities
 
 
-def rule_predictions(train: list[Example], test: list[Example]) -> np.ndarray:
-    """The simple rule to beat: how often did this type of fault resolve in the past?"""
+Target = Callable[[Example], bool | None]
+
+
+def resolves(example: Example) -> bool:
+    return example.resolved
+
+
+def recurs(example: Example) -> bool | None:
+    return example.recurs
+
+
+def rule_predictions(train: list[Example], test: list[Example], target: Target) -> np.ndarray:
+    """The simple rule to beat: how often did this type of fault end this way in the past?"""
     rates = {}
     for fault in FAULTS:
-        endings = [e.resolved for e in train if e.fault == fault]
-        rates[fault] = sum(endings) / len(endings) if endings else 0.5
+        endings = [target(e) for e in train if e.fault == fault and target(e) is not None]
+        rates[fault] = sum(map(bool, endings)) / len(endings) if endings else 0.5
     return np.array([rates[e.fault] for e in test])
 
 
-def logistic_predictions(train: Data, test: Data) -> np.ndarray:
+def logistic_predictions(train: Data, test: Data, target: Target) -> np.ndarray:
     """A classic model with the same information, but no neural network."""
 
     def inputs(data: Data) -> np.ndarray:
         types = np.eye(len(FAULTS))[[FAULTS.index(e.fault) for e in data.examples]]
         return np.hstack([types, data.history.numpy()])
 
-    model = LogisticRegression(max_iter=2000).fit(inputs(train), train.resolved.numpy())
+    known = np.array([target(e) is not None for e in train.examples])
+    labels = np.array([bool(target(e)) for e in train.examples])
+    model = LogisticRegression(max_iter=2000).fit(inputs(train)[known], labels[known])
     probabilities: np.ndarray = model.predict_proba(inputs(test))[:, 1]
     return probabilities
 
 
-def report(test: list[Example], predictions: dict[str, np.ndarray], trained_on: int) -> str:
-    resolved = np.array([e.resolved for e in test])
+def _scores(
+    title: str, test: list[Example], target: Target, predictions: dict[str, np.ndarray]
+) -> list[str]:
+    known = np.array([target(e) is not None for e in test])
+    truth = np.array([bool(target(e)) for e in test])
     lines = [
-        "# Will a fault resolve by itself?",
+        f"## {title}",
         "",
-        "Made by `python -m ml.resolution_model`. The model predicts whether a fault that needs a "
-        "person will resolve by itself within 30 minutes.",
-        "",
-        f"It was trained on the oldest {trained_on:,} faults in the log, and tested on the newest "
-        f"{len(test):,}. Of the test faults, {resolved.mean():.0%} resolved by themselves.",
-        "",
-        "## How well it tells the two apart",
-        "",
-        "The score is ROC AUC: 0.5 is guessing, and 1 is perfect.",
+        f"{known.sum():,} test faults, and {truth[known].mean():.0%} of them did.",
         "",
         "| Faults | " + " | ".join(predictions) + " |",
         "|---|" + "---|" * len(predictions),
     ]
 
     def row(name: str, chosen: np.ndarray) -> str:
-        scores = [f"{roc_auc_score(resolved[chosen], p[chosen]):.2f}" for p in predictions.values()]
+        chosen = chosen & known
+        scores = [f"{roc_auc_score(truth[chosen], p[chosen]):.2f}" for p in predictions.values()]
         return f"| {name} ({chosen.sum():,}) | " + " | ".join(scores) + " |"
 
     lines.append(row("**All**", np.ones(len(test), dtype=bool)))
     for fault in FAULTS:
         chosen = np.array([e.fault == fault for e in test])
-        if len(set(resolved[chosen])) == 2:  # the score needs both endings
+        if len(set(truth[chosen & known])) == 2:  # the score needs both endings
             lines.append(row(f"`{fault.text}`", chosen))
+    return [*lines, ""]
 
+
+def report(
+    test: list[Example],
+    predictions: dict[str, dict[str, np.ndarray]],
+    trained_on: int,
+) -> str:
+    lines = [
+        "# Will a fault resolve by itself, and will it come back?",
+        "",
+        "Made by `python -m ml.resolution_model`. One model with a shared trunk and two heads:",
+        "",
+        "1. Will the fault resolve by itself within 30 minutes?",
+        "2. If it clears, will the same fault come back on the same source within a day?",
+        "",
+        f"It was trained on the oldest {trained_on:,} faults in the log, and tested on the "
+        f"newest {len(test):,}. The score is ROC AUC: 0.5 is guessing, and 1 is perfect.",
+        "",
+        "*One head* is the same network trained on one question only. *Two heads* is trained "
+        "on both at once, so the trunk is shared.",
+        "",
+    ]
+    lines += _scores(
+        "1. Will it resolve by itself within 30 minutes?", test, resolves, predictions["resolves"]
+    )
+    lines += _scores(
+        "2. Will it come back within a day after it cleared?", test, recurs, predictions["recurs"]
+    )
+
+    resolved = np.array([e.resolved for e in test])
     lines += [
+        "## What the first head means for the review queue",
         "",
-        "## What it means for the review queue",
-        "",
-        "| The neural head says | Faults | How often it was right |",
+        "| Two heads says | Faults | How often it was right |",
         "|---|---|---|",
     ]
-    head = list(predictions.values())[-1]
+    head = predictions["resolves"]["Two heads"]
     for name, chosen, right in [
         ("Very unlikely to resolve (10% or less): look first", head <= 0.1, ~resolved),
         ("Very likely to resolve (90% or more): look last", head >= 0.9, resolved),
@@ -399,20 +497,28 @@ def main() -> None:
     embeddings = embed_faults()
     train, tune, test = (to_data(part, embeddings, mean, std) for part in parts)
 
-    model = train_head(train, tune)
+    first_only = train_heads(train, tune, weights=(1.0, 0.0))
+    second_only = train_heads(train, tune, weights=(0.0, 1.0))
+    both = train_heads(train, tune, weights=(1.0, 1.0))
     torch.save(
-        {"weights": model.state_dict(), "mean": mean.tolist(), "std": std.tolist()},
+        {"weights": both.state_dict(), "mean": mean.tolist(), "std": std.tolist()},
         FOLDER / "model.pt",
     )
-    text = report(
-        parts[2],
-        {
-            "Simple rule": rule_predictions(parts[0], parts[2]),
-            "Logistic regression": logistic_predictions(train, test),
-            "Neural head": predict(model, test),
+    predictions = {
+        "resolves": {
+            "Simple rule": rule_predictions(parts[0], parts[2], resolves),
+            "Logistic regression": logistic_predictions(train, test, resolves),
+            "One head": predict(first_only, test, head=0),
+            "Two heads": predict(both, test, head=0),
         },
-        trained_on=len(parts[0]),
-    )
+        "recurs": {
+            "Simple rule": rule_predictions(parts[0], parts[2], recurs),
+            "Logistic regression": logistic_predictions(train, test, recurs),
+            "One head": predict(second_only, test, head=1),
+            "Two heads": predict(both, test, head=1),
+        },
+    }
+    text = report(parts[2], predictions, trained_on=len(parts[0]))
     (FOLDER / "report.md").write_text(text, encoding="utf-8")
     print(text)
 
