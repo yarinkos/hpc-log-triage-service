@@ -10,8 +10,9 @@ from ml.resolution_model import (  # noqa: E402
     FAULTS,
     HISTORY,
     Event,
-    ResolutionHead,
+    FaultHeads,
     build_examples,
+    comes_back,
     how_it_ended,
     read_events,
     split_by_time,
@@ -79,6 +80,36 @@ def test_training_comes_before_testing():
     assert train[-1].time < tune[0].time <= tune[-1].time < test[0].time
 
 
-def test_the_head_gives_one_number_per_fault():
-    model = ResolutionHead(embedding_size=8, history_size=3)
-    assert model(torch.zeros(5, 8), torch.zeros(5, 3)).shape == (5,)
+@pytest.mark.parametrize(
+    ("later", "returns"),
+    [
+        ([status(5, "running"), status(60, "not responding")], True),
+        ([status(5, "not responding"), status(6, "running")], False),
+        ([status(5, "running"), status(25 * 60, "not responding")], False),
+        ([status(5, "running"), status(60, "configured out")], False),
+    ],
+    ids=["clears then fails again", "still failing", "after a day", "a different fault"],
+)
+def test_whether_a_fault_comes_back(later, returns):
+    assert comes_back(NOT_RESPONDING, START, later) is returns
+
+
+def test_a_day_that_the_log_does_not_show_is_unknown():
+    events = [status(0, "not responding"), status(5, "running"), status(60, "running")]
+    (example,) = build_examples(events)
+    assert example.resolved is True
+    assert example.recurs is None
+
+
+def test_a_label_does_not_look_into_the_next_part():
+    events = [status(n * 60, "not responding") for n in range(100)]
+    events.append(status(100 * 60 + 2 * 24 * 60, "running"))
+    train, tune, _ = split_by_time(build_examples(events))
+    assert train[0].recurs is not None
+    assert train[-1].recurs is None
+    assert tune[-1].recurs is None
+
+
+def test_the_model_gives_two_numbers_per_fault():
+    model = FaultHeads(embedding_size=8, history_size=3)
+    assert model(torch.zeros(5, 8), torch.zeros(5, 3)).shape == (5, 2)
